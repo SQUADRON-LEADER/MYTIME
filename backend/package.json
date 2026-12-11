@@ -1,0 +1,25 @@
+{
+  "name": "facetime-backend",
+  "version": "1.0.0",
+  "description": "FaceTime Video Calling Backend",
+  "license": "ISC",
+  "author": "aayush",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "prod": "pm2 src/app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "http-status": "^2.1.0",
+    "io": "^1.5.7",
+    "mongoose": "^8.18.1",
+    "nodemon": "^3.1.10",
+    "socket": "^1.1.4",
+    "socket.io": "^4.8.1"
+  }
+}
