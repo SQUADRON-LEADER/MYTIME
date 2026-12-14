@@ -14,3 +14,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Call history tracking per user
 
 ## Project Structure
+- `frontend/` - React client application
