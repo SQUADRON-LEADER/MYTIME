@@ -10,3 +10,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Instant room link generation
 - Real-time in-call text chat
 - Screen sharing support during active sessions
+- User authentication with guest mode fallback
