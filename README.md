@@ -13,3 +13,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - User authentication with guest mode fallback
 - Call history tracking per user
 
+## Project Structure
