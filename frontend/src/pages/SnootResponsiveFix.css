@@ -1,0 +1,50 @@
+@media (min-width: 701px) {
+  .snoot-site main {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-main {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .hero-copy,
+  .hero-art {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 701px) {
+  .hero-copy h1 {
+    font-size: clamp(62px, 7vw, 112px);
+  }
+}
+
+@media (max-width: 700px) {
+  .snoot-site main {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-panel {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero-main {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-copy,
+  .hero-art {
+    min-width: 0;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(44px, 13.8vw, 82px);
+  }
+}
