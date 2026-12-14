@@ -9,3 +9,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Peer-to-peer WebRTC video and audio rooms
 - Instant room link generation
 - Real-time in-call text chat
+- Screen sharing support during active sessions
