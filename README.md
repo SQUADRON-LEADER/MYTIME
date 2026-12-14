@@ -18,3 +18,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `backend/` - Express and Socket.IO server
 
 ## Backend Setup
+- Navigate to `backend/` and run `npm install`
