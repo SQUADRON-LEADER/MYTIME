@@ -25,3 +25,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Navigate to `frontend/` and run `npm install`
 - Start the client with `npm start` (default port `3000`)
 
+## API Endpoints
