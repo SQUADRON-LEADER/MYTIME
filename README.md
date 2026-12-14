@@ -8,3 +8,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 ## Features
 - Peer-to-peer WebRTC video and audio rooms
 - Instant room link generation
+- Real-time in-call text chat
