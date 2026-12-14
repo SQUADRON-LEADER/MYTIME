@@ -12,3 +12,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Screen sharing support during active sessions
 - User authentication with guest mode fallback
 - Call history tracking per user
+
