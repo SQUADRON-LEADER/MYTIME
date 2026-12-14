@@ -17,3 +17,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `frontend/` - React client application
 - `backend/` - Express and Socket.IO server
 
+## Backend Setup
