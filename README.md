@@ -27,3 +27,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## API Endpoints
 - `POST /api/v1/users/register` - Register a new user
+- `POST /api/v1/users/login` - Authenticate user and return token
