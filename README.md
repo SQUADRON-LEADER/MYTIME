@@ -26,3 +26,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - Start the client with `npm start` (default port `3000`)
 
 ## API Endpoints
+- `POST /api/v1/users/register` - Register a new user
