@@ -1,3 +1,32 @@
 # MYTIME
 
 Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, the backend runs in guest mode.
+## Overview
+MYTIME is a real-time video calling and room collaboration application.
+It connects a React frontend with an Express and Socket.IO backend.
+
+## Features
+- Peer-to-peer WebRTC video and audio rooms
+- Instant room link generation
+- Real-time in-call text chat
+- Screen sharing support during active sessions
+- User authentication with guest mode fallback
+- Call history tracking per user
+
+## Project Structure
+- `frontend/` - React client application
+- `backend/` - Express and Socket.IO server
+
+## Backend Setup
+- Navigate to `backend/` and run `npm install`
+- Start the server with `npm start` (default port `8000`)
+
+## Frontend Setup
+- Navigate to `frontend/` and run `npm install`
+- Start the client with `npm start` (default port `3000`)
+
+## API Endpoints
+- `POST /api/v1/users/register` - Register a new user
+- `POST /api/v1/users/login` - Authenticate user and return token
+- `POST /api/v1/users/add_to_activity` - Save a room code to history
+- `GET /api/v1/users/get_all_activity` - Fetch user meeting history
