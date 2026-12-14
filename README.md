@@ -6,3 +6,4 @@ MYTIME is a real-time video calling and room collaboration application.
 It connects a React frontend with an Express and Socket.IO backend.
 
 ## Features
+- Peer-to-peer WebRTC video and audio rooms
