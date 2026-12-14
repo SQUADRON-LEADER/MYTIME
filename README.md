@@ -3,3 +3,4 @@
 Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, the backend runs in guest mode.
 ## Overview
 MYTIME is a real-time video calling and room collaboration application.
+It connects a React frontend with an Express and Socket.IO backend.
