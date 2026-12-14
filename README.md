@@ -16,3 +16,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 ## Project Structure
 - `frontend/` - React client application
 - `backend/` - Express and Socket.IO server
+
