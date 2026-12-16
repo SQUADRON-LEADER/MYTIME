@@ -403,7 +403,12 @@ export default function VideoMeetComponent() {
 
 
     let connectToSocketServer = () => {
-        socketRef.current = io.connect(server_url, { secure: false })
+        socketRef.current = io.connect(server_url, {
+            transports: ['websocket', 'polling'],
+            reconnection: true,
+            reconnectionAttempts: 10,
+            timeout: 10000
+        })
 
         socketRef.current.on('signal', gotMessageFromServer)
 
@@ -633,7 +638,7 @@ export default function VideoMeetComponent() {
                 // Create download link
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `Tidewell-Recording-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+                a.download = `MyTime-Recording-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -841,7 +846,7 @@ export default function VideoMeetComponent() {
                                             color: '#1e293b',
                                             mb: 1
                                         }}>
-                                            Join Tidewell
+                                            Join MyTime
                                         </Typography>
                                         
                                         <Typography variant="h6" sx={{
