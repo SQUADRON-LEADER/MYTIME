@@ -38,3 +38,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `chat-message` - Broadcast room chat messages
 - `user-left` - Notify room when a peer disconnects
 
+## Environment Variables
