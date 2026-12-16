@@ -51,3 +51,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `/:url` - Active WebRTC video room
 
 ## Health Check
+- `GET /api/v1/health` - Returns `{ status: "ok", app: "MyTime" }`
