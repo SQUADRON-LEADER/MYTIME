@@ -31,3 +31,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `POST /api/v1/users/add_to_activity` - Save a room code to history
 - `GET /api/v1/users/get_all_activity` - Fetch user meeting history
 
+## WebSocket Events
