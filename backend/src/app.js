@@ -26,7 +26,11 @@ app.use("/api/v1/users",userRoutes);
 
 
 app.get("/home", (req, res) => {
-    res.send("Hello World");
+    res.json({ status: "ok", app: "MyTime" });
+});
+
+app.get("/api/v1/health", (req, res) => {
+    res.json({ status: "ok", app: "MyTime" });
 });
 
 const start = async () => {

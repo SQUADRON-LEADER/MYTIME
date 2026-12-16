@@ -1,7 +1,7 @@
 {
-  "name": "facetime-backend",
+  "name": "mytime-backend",
   "version": "1.0.0",
-  "description": "FaceTime Video Calling Backend",
+  "description": "MyTime Video Calling Backend",
   "license": "ISC",
   "author": "aayush",
   "type": "module",
