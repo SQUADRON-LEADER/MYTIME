@@ -161,7 +161,7 @@ export default function Authentication() {
                                         textShadow: '2px 2px 8px rgba(0,0,0,0.4)',
                                         letterSpacing: '0.5px'
                                     }}>
-                                        Welcome to Tidewell
+                                        Welcome to MyTime
                                     </Typography>
                                     
                                     <Typography variant="h6" sx={{ 
@@ -293,7 +293,7 @@ export default function Authentication() {
                                             </Avatar>
                                             
                                             <Typography variant="h4" gutterBottom>
-                                                {formState === 0 ? 'Welcome Back' : 'Join Tidewell'}
+                                                {formState === 0 ? 'Welcome Back' : 'Join MyTime'}
                                             </Typography>
                                             
                                             <Typography variant="body1" color="text.secondary">
