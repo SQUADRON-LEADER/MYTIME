@@ -45,3 +45,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## Frontend Routes
 - `/` - MyTime landing page
+- `/auth` - Sign in and registration
