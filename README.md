@@ -56,3 +56,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## Notes
 - Guest mode activates automatically if `MONGODB_URI` is unset.
+- Socket.IO uses WebSocket with polling fallback.
