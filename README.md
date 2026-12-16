@@ -42,3 +42,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `PORT` - Backend HTTP and Socket.IO port (default `8000`)
 - `MONGODB_URI` - Optional MongoDB connection string
 - `REACT_APP_API_URL` - Frontend backend base URL (default `http://localhost:8000`)
+
