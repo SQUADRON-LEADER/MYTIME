@@ -44,3 +44,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `REACT_APP_API_URL` - Frontend backend base URL (default `http://localhost:8000`)
 
 ## Frontend Routes
+- `/` - MyTime landing page
