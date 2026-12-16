@@ -48,3 +48,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `/auth` - Sign in and registration
 - `/home` - Room launcher and diagnostics
 - `/history` - Saved call history
+- `/:url` - Active WebRTC video room
