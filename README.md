@@ -55,3 +55,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `GET /home` - Returns MyTime server status
 
 ## Notes
+- Guest mode activates automatically if `MONGODB_URI` is unset.
