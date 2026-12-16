@@ -334,9 +334,9 @@ function Landing() {
   const letters=[...'Tides in Motion'];
 
   return (
-    <div className="tidewell" ref={rootRef}>
+    <div className="mytime" ref={rootRef}>
       <nav className="fixed-nav" ref={navRef} aria-label="Primary">
-        <button className="brand nav-load" aria-label="Tidewell home" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}><Logo /></button>
+        <button className="brand nav-load" aria-label="MyTime home" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}><Logo /></button>
         <div className="nav-links">
           {['Home','Our Team','Cases','Features','Pricing','Contact'].map((label,i)=><button key={label} className="nav-link nav-load" onClick={() => {
             if(label==='Home')window.scrollTo({top:0,behavior:'smooth'});

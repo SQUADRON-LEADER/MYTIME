@@ -39,7 +39,7 @@ function HomeComponent() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 900, letterSpacing: '2px', textTransform: 'uppercase' }}>
-            Tidewell
+            MyTime
           </h2>
           <span
             style={{
