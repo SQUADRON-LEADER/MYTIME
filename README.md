@@ -40,3 +40,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## Environment Variables
 - `PORT` - Backend HTTP and Socket.IO port (default `8000`)
+- `MONGODB_URI` - Optional MongoDB connection string
