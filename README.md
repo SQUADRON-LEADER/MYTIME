@@ -32,3 +32,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `GET /api/v1/users/get_all_activity` - Fetch user meeting history
 
 ## WebSocket Events
+- `join-call` - Join a MyTime room by URL
