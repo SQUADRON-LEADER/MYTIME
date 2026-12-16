@@ -33,3 +33,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## WebSocket Events
 - `join-call` - Join a MyTime room by URL
+- `user-joined` - Broadcast new participant socket IDs
