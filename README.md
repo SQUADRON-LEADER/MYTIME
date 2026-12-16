@@ -52,3 +52,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 
 ## Health Check
 - `GET /api/v1/health` - Returns `{ status: "ok", app: "MyTime" }`
+- `GET /home` - Returns MyTime server status
