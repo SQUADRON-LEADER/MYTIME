@@ -39,3 +39,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `user-left` - Notify room when a peer disconnects
 
 ## Environment Variables
+- `PORT` - Backend HTTP and Socket.IO port (default `8000`)
