@@ -36,3 +36,4 @@ It connects a React frontend with an Express and Socket.IO backend.
 - `user-joined` - Broadcast new participant socket IDs
 - `signal` - Relay WebRTC SDP and ICE candidates
 - `chat-message` - Broadcast room chat messages
+- `user-left` - Notify room when a peer disconnects
