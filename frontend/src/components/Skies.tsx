@@ -45,10 +45,10 @@ export default function Skies() {
             <h3 className="sky__name">{s.name}</h3>
             <p className="sky__text">{s.text}</p>
             <dl className="sky__stats">
-              <div><dt>Bortle</dt><dd><Odometer value={s.bortle} active={inView} /></dd></div>
-              <div><dt>Sky mag/″²</dt><dd><Odometer value={s.sqm.toFixed(1)} active={inView} /></dd></div>
-              <div><dt>Altitude m</dt><dd><Odometer value={s.alt.toLocaleString('en')} active={inView} /></dd></div>
-              <div><dt>Nights</dt><dd><Odometer value={s.nights} active={inView} /></dd></div>
+              <div><dt>Video resolution</dt><dd><Odometer value={`${s.bortle}p`} active={inView} /></dd></div>
+              <div><dt>Audio clarity</dt><dd><Odometer value={`${s.sqm.toFixed(1)} kHz`} active={inView} /></dd></div>
+              <div><dt>People per room</dt><dd><Odometer value={s.alt} active={inView} /></dd></div>
+              <div><dt>Room setup</dt><dd><Odometer value={`${s.nights} link`} active={inView} /></dd></div>
             </dl>
           </div>
         </div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { brand, departures, skies } from '../content'
-import { illumination } from '../lib/moon'
 import { onFrame } from '../lib/ticker'
 import Ph from './Ph'
 import MoonIcon from './MoonIcon'
@@ -50,7 +49,7 @@ export default function Departures() {
       </div>
       <ul className="deps__list" ref={listRef} onPointerLeave={() => setHover(-1)}>
         <li className="deps__row deps__row--head" aria-hidden>
-          <span>Dates</span><span>Sky</span><span>Moon</span><span>From</span><span />
+          <span>Dates</span><span>Session</span><span>Room capacity</span><span>Plan</span><span />
         </li>
         {departures.rows.map((r, i) => {
           const s = site(r.site)
@@ -60,9 +59,9 @@ export default function Departures() {
             <li key={i} className={`deps__row ${r.seats === 0 ? 'is-full' : ''} ${hover === i ? 'is-hover' : ''}`} onPointerEnter={() => setHover(i)}>
               <span className="deps__date">{day(a)} — {day(b)}</span>
               <span className="deps__site">{s.name}<small>{s.country}</small></span>
-              <span className="deps__moon"><MoonIcon date={mid} size={26} /> {Math.round(illumination(mid) * 100)}%</span>
+              <span className="deps__moon"><MoonIcon date={mid} size={26} /> {Math.round((1 - r.seats / departures.capacity) * 100)}%</span>
               <span className="deps__price">{r.price}</span>
-              <a className="deps__go" href={`mailto:${brand.email}?subject=${encodeURIComponent(`${s.name} ${r.start}`)}`}>{r.seats ? 'Reserve' : 'Join list'} <span>→</span></a>
+              <a className="deps__go" href={`mailto:${brand.email}?subject=${encodeURIComponent(`${s.name} ${r.start}`)}`}>{r.seats ? 'Join call' : 'Join list'} <span>→</span></a>
             </li>
           )
         })}

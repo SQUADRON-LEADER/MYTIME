@@ -49,7 +49,7 @@ export function Footer() {
           <a href={`mailto:${brand.email}`}>{brand.email}</a>
           {closing.links.map((l) => <a key={l} href="#">{l}</a>)}
         </div>
-        <p className="foot__copy">© {new Date().getFullYear()} {brand.name}. Template concept — every image and line is replaceable.</p>
+        <p className="foot__copy">© {new Date().getFullYear()} {brand.name}. Make time for the people who matter.</p>
       </div>
     </footer>
   )
