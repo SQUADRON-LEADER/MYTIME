@@ -80,7 +80,7 @@ const register = async (req, res) => {
 
         const existingUser = await User.findOne({ username }).maxTimeMS(3000); // 3 second timeout
         if (existingUser) {
-            return res.status(httpStatus.FOUND).json({ message: "User already exists" });
+            return res.status(httpStatus.CONFLICT).json({ message: "User already exists" });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);

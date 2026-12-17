@@ -1,3 +1,7 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../.env') });
 import express from 'express';
 import {createServer} from 'node:http';
 import {Server} from 'socket.io';
@@ -30,7 +34,11 @@ app.get("/home", (req, res) => {
 });
 
 app.get("/api/v1/health", (req, res) => {
-    res.json({ status: "ok", app: "MyTime" });
+    res.json({
+        status: "ok",
+        app: "MyTime",
+        database: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
+    });
 });
 
 const start = async () => {

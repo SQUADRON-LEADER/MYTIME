@@ -1,27 +1,33 @@
 import { useState, type MouseEvent } from 'react'
 import { brand, nav } from '../content'
 import { scrollTo } from '../lib/lenis'
+import ProfileDialog from './ProfileDialog'
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const go = (e: MouseEvent, href: string) => { e.preventDefault(); setOpen(false); scrollTo(href) }
+  const openProfile = () => { setOpen(false); setProfileOpen(true) }
   return (
-    <header className={`nav ${open ? 'is-open' : ''}`}>
-      <div className="nav__bar">
-        <a href="#top" className="nav__logo" onClick={(e) => go(e, '#top')}>
-          <LogoMark /> <span>{brand.name}</span>
-        </a>
-        <nav className="nav__links">
+    <>
+      <header className={`nav ${open ? 'is-open' : ''}`}>
+        <div className="nav__bar">
+          <a href="#top" className="nav__logo" onClick={(e) => go(e, '#top')}>
+            <LogoMark /> <span>{brand.name}</span>
+          </a>
+          <nav className="nav__links">
+            {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
+          </nav>
+          <button type="button" className="nav__cta" onClick={openProfile}>Create profile</button>
+          <button className="nav__burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
+        </div>
+        <div className="nav__sheet">
           {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
-        </nav>
-        <a href="#departures" className="nav__cta" onClick={(e) => go(e, '#departures')}>{brand.cta}</a>
-        <button className="nav__burger" aria-label="Menu" onClick={() => setOpen(!open)}><i /><i /></button>
-      </div>
-      <div className="nav__sheet">
-        {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
-        <a href="#departures" onClick={(e) => go(e, '#departures')}>{brand.cta}</a>
-      </div>
-    </header>
+          <button type="button" className="nav__sheet-profile" onClick={openProfile}>Create profile</button>
+        </div>
+      </header>
+      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
+    </>
   )
 }
 

@@ -10,6 +10,7 @@ import './styles/week.css'
 import './styles/notes.css'
 import './styles/departures.css'
 import './styles/closing.css'
+import './styles/profile.css'
 import App from './App'
 
 createRoot(document.getElementById('root') as HTMLElement).render(<App />)
