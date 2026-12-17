@@ -1,0 +1,1 @@
+export const CAPTURE = typeof location !== 'undefined' && new URLSearchParams(location.search).has('capture')

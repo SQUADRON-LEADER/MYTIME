@@ -1,29 +1,24 @@
-# MyTime
+# Umbra
 
-Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, the backend runs in guest mode.
 ## Overview
-MyTime is a real-time video calling and room collaboration application.
-It connects a React frontend with an Express and Socket.IO backend.
+Umbra is a one-page landing site for fictional dark-sky field residencies. The five reserves are real; the guests, quotes, prices, and departures are fictional.
 
-## Features
-- Peer-to-peer WebRTC video and audio rooms
-- Instant room link generation
-- Real-time in-call text chat
-- Screen sharing support during active sessions
-- User authentication with guest mode fallback
-- Call history tracking per user
+The existing MyTime Express and Socket.IO service remains in `backend/` as a separate project and is not used by the Umbra frontend.
 
 ## Project Structure
-- `frontend/` - React client application
-- `backend/` - Express and Socket.IO server
-
-## Backend Setup
-- Navigate to `backend/` and run `npm install`
-- Start the server with `npm start` (default port `8000`)
+- `frontend/` - Vite, React, TypeScript, and raw WebGL2 landing site
+- `backend/` - Existing Express and Socket.IO service
 
 ## Frontend Setup
 - Navigate to `frontend/` and run `npm install`
-- Start the client with `npm start` (default port `3000`)
+- Start the dev server with `npm run dev` (`http://localhost:5630`)
+- Run `npm run build` for a strict type check and production build
+- Run `npm run lint` for oxlint
+
+## Backend Setup
+Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, the backend runs in guest mode.
+- Navigate to `backend/` and run `npm install`
+- Start the service with `npm start` (default port `8000`)
 
 ## API Endpoints
 - `POST /api/v1/users/register` - Register a new user
@@ -41,14 +36,6 @@ It connects a React frontend with an Express and Socket.IO backend.
 ## Environment Variables
 - `PORT` - Backend HTTP and Socket.IO port (default `8000`)
 - `MONGODB_URI` - Optional MongoDB connection string
-- `REACT_APP_API_URL` - Frontend backend base URL (default `http://localhost:8000`)
-
-## Frontend Routes
-- `/` - MyTime landing page
-- `/auth` - Sign in and registration
-- `/home` - Room launcher and diagnostics
-- `/history` - Saved call history
-- `/:url` - Active WebRTC video room
 
 ## Health Check
 - `GET /api/v1/health` - Returns `{ status: "ok", app: "MyTime" }`
