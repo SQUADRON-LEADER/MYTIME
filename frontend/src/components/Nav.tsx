@@ -18,11 +18,13 @@ export default function Nav() {
           <nav className="nav__links">
             {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
           </nav>
-          <button type="button" className="nav__cta" onClick={openProfile}>Create profile</button>
+          <button type="button" className="nav__profile" onClick={openProfile}>Create profile</button>
+          <a href="#/call" className="nav__cta">{brand.cta}</a>
           <button className="nav__burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
         </div>
         <div className="nav__sheet">
           {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
+          <a href="#/call">{brand.cta}</a>
           <button type="button" className="nav__sheet-profile" onClick={openProfile}>Create profile</button>
         </div>
       </header>

@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { brand, closing } from '../content'
 import { useClock, useScrollProgress } from '../lib/hooks'
-import { scrollTo } from '../lib/lenis'
 import { LogoMark } from './Nav'
 import Eclipse from './Eclipse'
 
@@ -27,7 +26,7 @@ export default function Closing() {
           <h2 className="closing__title">
             {closing.title.map((l) => <span key={l}>{l}</span>)}
           </h2>
-          <a href="#departures" className="btn" onClick={(e) => { e.preventDefault(); scrollTo('#departures') }}>{brand.cta} <span>→</span></a>
+          <a href="#/call" className="btn">{brand.cta} <span>→</span></a>
         </div>
       </div>
     </section>

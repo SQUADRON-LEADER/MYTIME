@@ -11,6 +11,13 @@ import './styles/notes.css'
 import './styles/departures.css'
 import './styles/closing.css'
 import './styles/profile.css'
+import './styles/call.css'
 import App from './App'
+import Call from './call/Call'
 
-createRoot(document.getElementById('root') as HTMLElement).render(<App />)
+const isCall = () => window.location.hash.startsWith('#/call')
+const inCall = isCall()
+// Reload when crossing between the landing page and the call screen: each gets a clean page.
+window.addEventListener('hashchange', () => { if (isCall() !== inCall) window.location.reload() })
+
+createRoot(document.getElementById('root') as HTMLElement).render(inCall ? <Call /> : <App />)

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { createProfile } from '../lib/api'
+import { register } from '../call/api'
 
 interface ProfileDialogProps {
   open: boolean
@@ -35,17 +35,18 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
     setError('')
     setSuccess('')
 
-    const fields = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const fields = new FormData(form)
     try {
-      const result = await createProfile({
-        name: String(fields.get('name') || '').trim(),
-        username: String(fields.get('username') || '').trim(),
-        password: String(fields.get('password') || ''),
-      })
+      const result = await register(
+        String(fields.get('name') || '').trim(),
+        String(fields.get('username') || '').trim(),
+        String(fields.get('password') || ''),
+      )
       setSuccess(result.guestMode
         ? 'Profile created in guest mode. It will not be saved until the database is available.'
         : result.message || 'Your profile is ready.')
-      event.currentTarget.reset()
+      form.reset()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not create your profile. Please try again.')
     } finally {
