@@ -1,0 +1,22 @@
+.call { min-height: 100svh; padding: var(--pad); background: var(--ink); color: var(--paper); font-family: var(--sans); }
+.call__logo { display: inline-flex; gap: 8px; align-items: center; color: inherit; text-decoration: none; margin-bottom: 24px; }
+.call label { display: grid; gap: 6px; color: var(--mute-d); font-size: 14px; }
+.call input { width: 100%; min-width: 0; padding: 12px; background: var(--deep); color: var(--paper); border: 1px solid var(--line-d); font: inherit; }
+.call button { padding: 12px 18px; background: var(--red); color: var(--ink); border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.call button:disabled { opacity: 0.4; cursor: default; }
+.call button.is-link { background: none; color: var(--mute-d); text-decoration: underline; }
+.lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 48px; max-width: 800px; margin: 0 auto; }
+.lobby form, .lobby section { display: grid; gap: 14px; align-content: start; }
+.lobby ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.room { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+.room__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+.tile { position: relative; margin: 0; aspect-ratio: 16 / 9; background: var(--deep); }
+.tile video { width: 100%; height: 100%; object-fit: contain; }
+.tile figcaption { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; background: var(--ink); font-size: 13px; }
+.room__bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chat { display: flex; flex-direction: column; height: 70svh; border: 1px solid var(--line-d); }
+.chat ul { flex: 1; overflow-y: auto; margin: 0; padding: 12px; list-style: none; overflow-wrap: anywhere; }
+.chat li { margin-bottom: 8px; }
+.chat li.is-mine b { color: var(--red-hi); }
+.chat form { display: flex; }
+@media (max-width: 800px) { .room { grid-template-columns: 1fr; } .chat { height: 320px; } }
