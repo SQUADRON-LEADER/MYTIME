@@ -1,22 +1,23 @@
-# Umbra
+# MyTime
 
 ## Overview
-Umbra is a one-page landing site for fictional dark-sky field residencies. The five reserves are real; the guests, quotes, prices, and departures are fictional.
-
-The existing MyTime Express and Socket.IO service remains in `backend/` as a separate project and is not used by the Umbra frontend.
+MyTime is a browser video calling app: rooms of up to 12 people with video, audio, screen share and chat, plus optional accounts that save room history.
 
 ## Project Structure
-- `frontend/` - Vite, React, TypeScript, and raw WebGL2 landing site
-- `backend/` - Existing Express and Socket.IO service
+- `frontend/` - Vite, React, TypeScript landing page and call screen (`#/call`)
+- `backend/` - Express and Socket.IO signaling and account service
 
 ## Frontend Setup
 - Navigate to `frontend/` and run `npm install`
+- Start the backend first; the dev server proxies `/api` and `/socket.io` to port `8000`
+- To use a backend hosted elsewhere, build with `VITE_API_URL=https://your-backend`
 - Start the dev server with `npm run dev` (`http://localhost:5630`)
 - Run `npm run build` for a strict type check and production build
 - Run `npm run lint` for oxlint
 
 ## Backend Setup
-Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, the backend runs in guest mode.
+Set `MONGODB_URI` in the backend process environment to enable database persistence. Without it, calls still work but register, login and history return `503`.
+- Run `npm test` for the backend tests
 - Navigate to `backend/` and run `npm install`
 - Start the service with `npm start` (default port `8000`)
 
@@ -32,6 +33,7 @@ Set `MONGODB_URI` in the backend process environment to enable database persiste
 - `signal` - Relay WebRTC SDP and ICE candidates
 - `chat-message` - Broadcast room chat messages
 - `user-left` - Notify room when a peer disconnects
+- `room-full` - Refuse a 13th participant
 
 ## Environment Variables
 - `PORT` - Backend HTTP and Socket.IO port (default `8000`)
@@ -42,6 +44,8 @@ Set `MONGODB_URI` in the backend process environment to enable database persiste
 - `GET /home` - Returns MyTime server status
 
 ## Notes
-- Guest mode activates automatically if `MONGODB_URI` is unset.
+- Anyone with a room code can join as a guest.
+- Only a public STUN server is configured; strict networks need a TURN server.
+- Camera and microphone need HTTPS or `localhost`.
 - Socket.IO uses WebSocket with polling fallback.
 - Reconnection is enabled for active MyTime calls.

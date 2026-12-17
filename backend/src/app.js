@@ -10,13 +10,12 @@ const server = createServer(app);
 const io = connectToSocket(server);
 app.set("port", (process.env.PORT || 8000));
 app.use(cors());
-app.use(express.json({limit: '50mb'}));
-app.use(express.urlencoded({ extended: true , limit: '50mb'}));
+app.use(express.json());
 
 
 // Logging middleware to debug routes
 app.use((req, res, next) => {
-    console.log(`📥 ${req.method} ${req.url}`);
+    console.log(`📥 ${req.method} ${req.path}`);
     next();
 });
 
@@ -34,9 +33,6 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 const start = async () => {
-    // Set global mongoose reference for connection checking
-    global.mongoose = mongoose;
-    
     // Setup mongoose connection event listeners
     mongoose.connection.on('connected', () => {
         console.log('✅ Mongoose connected to MongoDB');
@@ -45,12 +41,12 @@ const start = async () => {
     
     mongoose.connection.on('error', (err) => {
         console.error('❌ Mongoose connection error:', err.message);
-        console.log('⚠️  Switching to guest mode for authentication');
+        console.log('⚠️  Accounts unavailable');
     });
     
     mongoose.connection.on('disconnected', () => {
         console.log('⚠️  Mongoose disconnected from MongoDB');
-        console.log('⚠️  Guest mode active - login/signup will work without data persistence');
+        console.log('⚠️  Login and signup unavailable until reconnected');
     });
     
     // Start server immediately, connect to DB in background
@@ -63,7 +59,7 @@ const start = async () => {
     const connectToDatabase = async () => {
         const mongoUri = process.env.MONGODB_URI;
         if (!mongoUri) {
-            console.log("⚠️  MONGODB_URI is not configured - guest mode active");
+            console.log("⚠️  MONGODB_URI is not configured - calls work, accounts are unavailable");
             return;
         }
 
@@ -84,7 +80,7 @@ const start = async () => {
         } catch (error) {
             console.error("❌ Database connection failed:");
             console.error(`   Error: ${error.message}`);
-            console.log("⚠️  Continuing without database - video calls will work but user data won't be saved");
+            console.log("⚠️  Continuing without database - video calls will work, accounts are unavailable");
             
             // Retry connection after 30 seconds
             setTimeout(() => {

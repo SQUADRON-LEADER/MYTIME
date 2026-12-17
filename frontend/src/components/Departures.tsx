@@ -61,7 +61,7 @@ export default function Departures() {
               <span className="deps__site">{s.name}<small>{s.country}</small></span>
               <span className="deps__moon"><MoonIcon date={mid} size={26} /> {Math.round((1 - r.seats / departures.capacity) * 100)}%</span>
               <span className="deps__price">{r.price}</span>
-              <a className="deps__go" href={`mailto:${brand.email}?subject=${encodeURIComponent(`${s.name} ${r.start}`)}`}>{r.seats ? 'Join call' : 'Join list'} <span>→</span></a>
+              <a className="deps__go" href={r.seats ? '#/call' : `mailto:${brand.email}?subject=${encodeURIComponent(`${s.name} ${r.start}`)}`}>{r.seats ? 'Join call' : 'Join list'} <span>→</span></a>
             </li>
           )
         })}
