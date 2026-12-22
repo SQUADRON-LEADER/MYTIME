@@ -6,8 +6,7 @@
 .closing__def { position: absolute; left: 0; right: 0; top: 110px; z-index: 2; }
 .def { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 30px; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .def b { font-weight: 800; }
-.def span { font-family: var(--sans); font-stretch: normal; font-weight: 400; font-size: 15px; color: var(--mute-d); }
-.def i { font-family: var(--sans); font-stretch: normal; font-weight: 400; font-style: normal; font-size: 15px; color: var(--red-hi); }
+.def__category { font-family: var(--sans); font-stretch: normal; font-weight: 700; font-size: 13px; color: var(--red-hi); }
 .def__text { margin-top: 10px; max-width: 380px; color: var(--mute-d); }
 .closing__end { position: absolute; left: 0; right: 0; bottom: 8vh; z-index: 2; display: grid; justify-items: center; gap: 36px; text-align: center; opacity: var(--end); transform: translateY(calc((1 - var(--end)) * 40px)); }
 .closing__title { display: grid; font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 5.6vw, 96px); line-height: 0.9; letter-spacing: -0.035em; color: var(--paper); text-shadow: 0 0 60px rgba(5,3,3,0.8); }

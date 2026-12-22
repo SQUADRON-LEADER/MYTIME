@@ -19,7 +19,7 @@ export default function Closing() {
       <div className="closing__stage" ref={stage}>
         <Eclipse tRef={t} />
         <div className="wrap closing__def">
-          <p className="def"><b>{closing.word}</b> <span>{closing.phonetic}</span> <i>{closing.kind}</i></p>
+          <p className="def"><b>{closing.word}</b> <span className="def__category">{closing.category}</span></p>
           <p className="def__text">{closing.definition}</p>
         </div>
         <div className="closing__end">

@@ -103,11 +103,11 @@ export const callUseCases: { title: string; titleEm: string; rows: CallUseCase[]
 }
 
 export const closing: {
-  word: string; phonetic: string; kind: string; definition: string
+  word: string; category: string; definition: string
   title: string[]; clocks: { name: string; tz: string }[]; links: string[]
 } = {
-  word: 'MyTime', phonetic: '/my time/', kind: 'noun',
-  definition: 'A video call for the people and conversations you want to make time for.',
+  word: 'MyTime', category: 'VIDEO CALLING',
+  definition: 'Bring your team, family and friends together face to face, from wherever they are.',
   title: ['See you face', 'to face'],
   clocks: [
     { name: 'New York', tz: 'America/New_York' }, { name: 'London', tz: 'Europe/London' },
