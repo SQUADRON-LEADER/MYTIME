@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { brand, departures, skies } from '../content'
+import { callUseCases, skies } from '../content'
 import { onFrame } from '../lib/ticker'
 import Ph from './Ph'
-import MoonIcon from './MoonIcon'
 
 const site = (id: string) => skies.list.find((s) => s.id === id)!
-const day = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(d)
 
 export default function Departures() {
   const [hover, setHover] = useState(-1)
@@ -44,30 +42,26 @@ export default function Departures() {
     <section className="deps" id="departures" ref={sec}>
       <div className="wrap">
         <div className="deps__head">
-          <h2 className="display display--sm">{departures.title} <em>{departures.titleEm}</em></h2>
+          <h2 className="display display--sm">{callUseCases.title} <em>{callUseCases.titleEm}</em></h2>
         </div>
       </div>
       <ul className="deps__list" ref={listRef} onPointerLeave={() => setHover(-1)}>
         <li className="deps__row deps__row--head" aria-hidden>
-          <span>Dates</span><span>Session</span><span>Room capacity</span><span>Plan</span><span />
+          <span>Call type</span><span>Good for</span><span>In the call</span><span />
         </li>
-        {departures.rows.map((r, i) => {
-          const s = site(r.site)
-          const a = new Date(r.start + 'T00:00:00Z'), b = new Date(r.end + 'T00:00:00Z')
-          const mid = new Date((a.getTime() + b.getTime()) / 2)
+        {callUseCases.rows.map((r, i) => {
           return (
-            <li key={i} className={`deps__row ${r.seats === 0 ? 'is-full' : ''} ${hover === i ? 'is-hover' : ''}`} onPointerEnter={() => setHover(i)}>
-              <span className="deps__date">{day(a)} — {day(b)}</span>
-              <span className="deps__site">{s.name}<small>{s.country}</small></span>
-              <span className="deps__moon"><MoonIcon date={mid} size={26} /> {Math.round((1 - r.seats / departures.capacity) * 100)}%</span>
-              <span className="deps__price">{r.price}</span>
-              <a className="deps__go" href={r.seats ? '#/call' : `mailto:${brand.email}?subject=${encodeURIComponent(`${s.name} ${r.start}`)}`}>{r.seats ? 'Join call' : 'Join list'} <span>→</span></a>
+            <li key={i} className={`deps__row ${hover === i ? 'is-hover' : ''}`} onPointerEnter={() => setHover(i)}>
+              <span className="deps__title">{r.title}</span>
+              <span className="deps__detail">{r.detail}</span>
+              <span className="deps__feature">{r.feature}</span>
+              <a className="deps__go" href="#/call">Start a room <span>→</span></a>
             </li>
           )
         })}
       </ul>
       <div className={`deps__preview ${hover >= 0 ? 'is-on' : ''}`} ref={preview} aria-hidden>
-        {near && departures.rows.map((r, i) => {
+        {near && callUseCases.rows.map((r, i) => {
           const s = site(r.site)
           return <Ph key={i} tone={s.ph.tone} label={s.ph.label} src={s.ph.src} className={hover === i ? 'is-on' : ''} />
         })}

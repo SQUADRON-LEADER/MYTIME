@@ -8,7 +8,7 @@ export interface Sky {
 }
 export interface Step { n: string; title: string; ph: PhSpec; text: string }
 export interface Note { q: string; who: string; from: string; site: string; month: string; year: string }
-export interface Departure { start: string; end: string; site: string; seats: number; price: string }
+export interface CallUseCase { title: string; detail: string; feature: string; site: string }
 
 export const brand = { name: 'MyTime', mark: '◐', email: 'hello@mytime.example', cta: 'Start a call' }
 export const nav = [
@@ -88,19 +88,18 @@ export const notes: { title: string; hint: string; caption: string; list: Note[]
   ],
 }
 
-export const departures: { title: string; titleEm: string; rows: Departure[]; capacity: number } = {
-  title: 'MyTime live sessions', titleEm: 'meet you where you are',
+export const callUseCases: { title: string; titleEm: string; rows: CallUseCase[] } = {
+  title: 'Made for every', titleEm: 'kind of call',
   rows: [
-    { start: '2027-01-04', end: '2027-01-10', site: 'video', seats: 3, price: 'Free' },
-    { start: '2027-02-03', end: '2027-02-09', site: 'audio', seats: 7, price: 'Free' },
-    { start: '2027-04-03', end: '2027-04-10', site: 'share', seats: 0, price: 'Pro' },
-    { start: '2027-05-03', end: '2027-05-10', site: 'rooms', seats: 5, price: 'Team' },
-    { start: '2027-06-01', end: '2027-06-07', site: 'privacy', seats: 9, price: 'Pro' },
-    { start: '2027-07-01', end: '2027-07-08', site: 'video', seats: 2, price: 'Free' },
-    { start: '2027-07-30', end: '2027-08-04', site: 'share', seats: 10, price: 'Pro' },
-    { start: '2027-08-29', end: '2027-09-05', site: 'rooms', seats: 6, price: 'Team' },
+    { title: 'Team sync', detail: 'Daily stand-ups and project check-ins', feature: 'HD video · Clear audio', site: 'video' },
+    { title: 'Screen walkthrough', detail: 'Present a deck or work through a document', feature: 'Screen sharing', site: 'share' },
+    { title: 'Family catch-up', detail: 'Make time for the people you miss', feature: 'HD video · Clear audio', site: 'audio' },
+    { title: 'Group brainstorm', detail: 'Keep everyone in the conversation', feature: 'Up to 12 people', site: 'rooms' },
+    { title: 'One-to-one', detail: 'A simple link for a focused conversation', feature: 'Quick room setup', site: 'privacy' },
+    { title: 'Working session', detail: 'Talk through the details as you go', feature: 'Screen share · Chat', site: 'share' },
+    { title: 'Friends catch-up', detail: 'Bring your people together from anywhere', feature: 'HD video · Chat', site: 'video' },
+    { title: 'Team wrap-up', detail: 'Leave with the next steps agreed', feature: 'Up to 12 people', site: 'rooms' },
   ],
-  capacity: 12,
 }
 
 export const closing: {
