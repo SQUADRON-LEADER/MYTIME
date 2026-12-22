@@ -1,5 +1,4 @@
 import { useState, type MouseEvent } from 'react'
-import logoUrl from '../../logo.gif'
 import { brand, nav } from '../content'
 import { scrollTo } from '../lib/lenis'
 import ProfileDialog from './ProfileDialog'
@@ -35,5 +34,5 @@ export default function Nav() {
 }
 
 export function LogoMark({ size = 18 }: { size?: number }) {
-  return <img src={logoUrl} width={size * 2} height={size * 2} aria-hidden="true" className="logomark" />
+  return <img src={`${import.meta.env.BASE_URL}logo.gif`} width={size * 2} height={size * 2} aria-hidden="true" className="logomark" />
 }
