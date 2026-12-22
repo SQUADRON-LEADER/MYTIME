@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/inter/wght.css'
+import '@fontsource/dancing-script/700.css'
 import 'lenis/dist/lenis.css'
 import './styles/base.css'
 import './styles/hero.css'

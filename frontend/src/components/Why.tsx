@@ -14,7 +14,7 @@ export default function Why() {
   )
 }
 
-type Token = { w: string } | { img: PhSpec } | { count: number; unit: string }
+type Token = { w: string } | { img: PhSpec } | { script: string } | { count: number; unit: string }
 
 function Statement() {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -36,7 +36,8 @@ function Statement() {
         {tokens.map((t, i) =>
           'w' in t ? <span data-t key={i} className="w">{t.w} </span>
           : 'img' in t ? <span data-t key={i} className="w w--img"><Ph tone={t.img.tone} src={t.img.src} alt={t.img.label} inline className="why__chip" />{' '}</span>
-          : <span data-t key={i} className="w w--count"><Odometer value={String(t.count).padStart(5, '0')} active={countOn} /> {t.unit} </span>
+          : 'script' in t ? <span data-t key={i} className="script">{t.script}</span>
+          : <span data-t key={i} className="w w--count"><Odometer value={t.count} active={countOn} /> {t.unit} </span>
         )}
       </p>
     </div>

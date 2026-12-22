@@ -1,6 +1,6 @@
 export type Tone = 'night' | 'dusk' | 'desert' | 'snow' | 'sea' | 'people' | 'red' | 'city'
 export interface PhSpec { tone: Tone; label: string; src?: string }
-export type StatementToken = string | { img: PhSpec } | { count: number; unit: string }
+export type StatementToken = string | { img: PhSpec } | { script: string } | { count: number; unit: string }
 export interface Sky {
   id: string; name: string; country: string; coords: string
   bortle: number; sqm: number; alt: number; nights: number
@@ -18,7 +18,7 @@ export const nav = [
 export const loader = { from: 9, to: 1, caption: 'Call quality', line: 'Connecting your people' }
 export const hero = {
   titleTop: 'Make time', titleBottom: 'face to face',
-  body: 'A video call space for work, family and friends. Start a room in seconds, bring everyone in with one link, and make distance feel smaller.',
+  body: 'A video call for work, family and friends. Start a room in seconds, bring everyone in with one link, and make distance feel smaller.',
   scrollHint: 'Scroll to explore MyTime',
 }
 
@@ -28,10 +28,11 @@ export const why: { statement: StatementToken[]; scatterIntro: string; scatterBo
     { img: { tone: 'city', label: 'City glow', src: 'img/city-glow.webp' } },
     'Start a clear video call with up to',
     { count: 12, unit: 'people in the room.' },
-    'No downloads. No missed moments.',
+    'No downloads. No ',
+    { script: 'missed moments.' },
   ],
   scatterIntro: 'From quick check-ins to the conversations that matter, ',
-  scatterBody: 'MyTime gives everyone a clear view, an easy way to share, and space to stay part of the moment. Open a room and bring the whole team together.',
+  scatterBody: 'MyTime gives everyone a clear view, an easy way to share, and a chance to stay part of the moment. Open a video call and bring the whole team together.',
   photos: [
     { tone: 'red', label: 'Red torch, tent', src: 'img/frame-red-torch.webp' },
     { tone: 'dusk', label: 'Last light, ridge', src: 'img/frame-ridge.webp' },
@@ -70,7 +71,7 @@ export const week: { title: string; titleEm: string; steps: Step[] } = {
 
 export const notes: { title: string; hint: string; caption: string; list: Note[] } = {
   title: 'Good calls, real words', hint: 'Scroll, drag or use the arrow keys',
-  caption: 'A few words from people who made space to connect.',
+  caption: 'A few words from people about the video calls that brought them together.',
   list: [
     { q: 'One link, and the whole team was in the room.', who: 'Inês', from: 'Lisbon', site: 'Team call', month: 'Mar', year: '2026' },
     { q: 'The audio stayed clear even with everyone joining from somewhere different.', who: 'Tom', from: 'Leeds', site: 'Project review', month: 'Aug', year: '2025' },
@@ -107,7 +108,7 @@ export const closing: {
   title: string[]; clocks: { name: string; tz: string }[]; links: string[]
 } = {
   word: 'MyTime', phonetic: '/my time/', kind: 'noun',
-  definition: 'A video call space for the people and conversations you want to make time for.',
+  definition: 'A video call for the people and conversations you want to make time for.',
   title: ['See you face', 'to face'],
   clocks: [
     { name: 'New York', tz: 'America/New_York' }, { name: 'London', tz: 'Europe/London' },
