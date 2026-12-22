@@ -37,7 +37,7 @@ export default function Call() {
 
   return (
     <main className="call">
-      <a className="call__logo" href="#top"><LogoMark /> <span>{brand.name}</span></a>
+      <a className="call__logo" href="#top"><LogoMark /> <span className="brand-wordmark">{brand.name}</span></a>
       {local ? <Room code={code} name={name.trim()} local={local} onLeave={leave} /> : (
         <div className="lobby">
           <form onSubmit={join}>

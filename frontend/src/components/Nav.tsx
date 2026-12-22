@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react'
+import logoUrl from '../../logo.gif'
 import { brand, nav } from '../content'
 import { scrollTo } from '../lib/lenis'
 import ProfileDialog from './ProfileDialog'
@@ -13,7 +14,7 @@ export default function Nav() {
       <header className={`nav ${open ? 'is-open' : ''}`}>
         <div className="nav__bar">
           <a href="#top" className="nav__logo" onClick={(e) => go(e, '#top')}>
-            <LogoMark /> <span>{brand.name}</span>
+            <LogoMark /> <span className="brand-wordmark">{brand.name}</span>
           </a>
           <nav className="nav__links">
             {nav.map((l) => <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)}>{l.label}</a>)}
@@ -34,10 +35,5 @@ export default function Nav() {
 }
 
 export function LogoMark({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className="logomark">
-      <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 1.5a10.5 10.5 0 0 1 0 21a6 10.5 0 0 0 0-21z" fill="currentColor" />
-    </svg>
-  )
+  return <img src={logoUrl} width={size * 2} height={size * 2} aria-hidden="true" className="logomark" />
 }

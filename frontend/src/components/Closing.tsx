@@ -42,7 +42,7 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap foot__grid">
-        <div className="foot__brand"><LogoMark size={28} /><span>{brand.name}</span></div>
+        <div className="foot__brand"><LogoMark size={24} /><span className="brand-wordmark">{brand.name}</span></div>
         <div className="foot__clocks">{closing.clocks.map((c) => <Clock key={c.name} {...c} />)}</div>
         <div className="foot__links">
           <a href={`mailto:${brand.email}`}>{brand.email}</a>

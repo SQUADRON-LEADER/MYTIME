@@ -14,8 +14,7 @@
 @media (max-width: 760px) { .closing__def { top: 90px; } .def__text { max-width: 260px; font-size: 14px; } }
 .foot { background: var(--ink); border-top: 1px solid var(--line-d); padding: 56px 0 110px; }
 .foot__grid { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 40px; align-items: start; }
-.foot__brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: 28px; }
-.foot__brand .logomark { color: var(--red-hi); }
+.foot__brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 28px; }
 .foot__clocks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .clock { display: grid; gap: 4px; font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; }
 .clock small { font-size: 12px; letter-spacing: 0.03em; color: var(--mute-d); }
