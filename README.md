@@ -68,3 +68,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Check `GET /api/v1/health` to confirm MongoDB connection status.
 - Socket.IO uses WebSocket with polling fallback.
 - Reconnection is enabled for active MyTime calls.
+
