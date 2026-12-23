@@ -69,3 +69,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Socket.IO uses WebSocket with polling fallback.
 - Reconnection is enabled for active MyTime calls.
 
+## Quick Verification
