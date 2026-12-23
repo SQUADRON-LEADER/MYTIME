@@ -81,3 +81,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Use HTTPS in production so `navigator.mediaDevices` is available.
 - Reloading the room page rejoins the Socket.IO channel cleanly.
 - Screen sharing tracks replace the outgoing video stream while active.
+- Ending a call stops local media tracks and closes peer connections.
