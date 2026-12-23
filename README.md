@@ -1,85 +1,168 @@
 # MyTime
 
-## Overview
-MyTime is a browser video calling app: rooms of up to 12 people with video, audio, screen share and chat, plus optional accounts that save room history.
+MyTime is a real-time peer-to-peer video calling and room collaboration application. It pairs a **React + TypeScript + Vite** frontend with an **Express + Socket.IO + MongoDB** backend for signaling, user accounts, and session history.
+
+---
+
+## Features
+
+- **Peer-to-Peer WebRTC Video & Audio**: Direct browser-to-browser media streams with camera and microphone toggles.
+- **Instant Guest Rooms**: Join or start a room using any room code without requiring an account.
+- **Real-Time Room Chat**: Live messaging over Socket.IO with message history synced to newly joined participants.
+- **Screen Sharing**: Share your screen directly inside an active call.
+- **User Accounts & History**: Register, sign in, and record meeting activity with automatic guest-mode fallback when `MONGODB_URI` is not configured.
+- **Health Monitoring**: Built-in `/api/v1/health` endpoint reporting service and database connection status.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, TypeScript, Vite, Lenis, Socket.IO Client, oxlint |
+| **Backend** | Node.js (ESM), Express 5, Socket.IO 4, Mongoose 9, bcrypt, dotenv, cors |
+| **Media / Signaling** | WebRTC (`RTCPeerConnection`), Socket.IO WebSocket + polling fallback |
+| **Deployment** | Vercel (`frontend/vercel.json`), Render (`render.yaml`) |
+
+---
 
 ## Project Structure
-- `frontend/` - Vite, React, TypeScript landing page and call screen (`#/call`)
-- `backend/` - Express and Socket.IO signaling and account service
 
-## Frontend Setup
-- Navigate to `frontend/` and run `npm install`
-- Start the backend first; the dev server proxies `/api` and `/socket.io` to port `8000`
-- To use a backend hosted elsewhere, build with `VITE_API_URL=https://your-backend`
-- Start the dev server with `npm run dev` (`http://localhost:5630`)
-- Run `npm run build` for a strict type check and production build
-- Run `npm run lint` for oxlint
+```text
+.
+├── backend/
+│   ├── package.json
+│   └── src/
+│       ├── app.js                     # Express app, health routes, MongoDB & Socket.IO bootstrap
+│       ├── controllers/
+│       │   ├── socketManager.js       # Socket.IO room signaling & chat handlers
+│       │   └── user.controller.js     # Auth & meeting history handlers
+│       ├── models/
+│       │   ├── meeting.model.js       # Meeting schema
+│       │   └── user.model.js          # User schema
+│       └── routes/
+│           └── users.routes.js        # /api/v1/users routes
+├── frontend/
+│   ├── package.json
+│   ├── vercel.json                    # Vercel Vite build configuration
+│   └── src/
+│       ├── App.tsx                    # Root application
+│       ├── main.tsx                   # Entry point
+│       ├── call/                      # WebRTC call, room UI, API client, and room hook
+│       ├── components/                # UI & interactive canvas components
+│       ├── lib/                       # Environment, WebGL, Lenis, and utility helpers
+│       └── styles/                    # Modular CSS stylesheets
+└── render.yaml                        # Render backend Blueprint configuration
+```
 
-## Backend Setup
-- Copy `backend/.env.example` to `backend/.env` and set `MONGODB_URI` to your MongoDB connection string.
-- Replace `USERNAME`, `PASSWORD`, and the cluster host with your MongoDB database credentials and cluster details. URL-encode special characters in the username or password.
-- The backend loads `backend/.env` automatically, regardless of the directory used to launch it.
-- Without `MONGODB_URI`, calls can still be joined as a guest, but account and history endpoints return `503`.
-- Run `npm test` for the backend tests
-- Navigate to `backend/` and run `npm install`
-- Start the service with `npm start` (default port `8000`)
+---
 
-## API Endpoints
-- `POST /api/v1/users/register` - Register a new user
-- `POST /api/v1/users/login` - Authenticate user and return token
-- `POST /api/v1/users/add_to_activity` - Save a room code to history
-- `GET /api/v1/users/get_all_activity` - Fetch user meeting history
+## Getting Started (Local Development)
 
-## WebSocket Events
-- `join-call` - Join a MyTime room by URL
-- `user-joined` - Broadcast new participant socket IDs
-- `signal` - Relay WebRTC SDP and ICE candidates
-- `chat-message` - Broadcast room chat messages
-- `user-left` - Notify room when a peer disconnects
-- `room-full` - Refuse a 13th participant
+### Prerequisites
+
+- **Node.js** 18+ and **npm**
+- Optional: A **MongoDB** connection string (`MONGODB_URI`) if you want persistent user accounts and call history. Without `MONGODB_URI`, the backend runs in guest mode.
+
+### 1. Start the Backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+- Uses `nodemon src/app.js` for development, or `npm start` for production (`node src/app.js`).
+- Runs on `http://localhost:8000` by default (configurable via `PORT`).
+- Run backend tests with:
+
+```bash
+npm test
+```
+
+### 2. Start the Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- Starts the Vite dev server (defaults to `http://localhost:5173`).
+- Other available scripts:
+  - `npm run build` — Runs `tsc --noEmit && vite build`
+  - `npm run lint` — Runs `oxlint`
+  - `npm run preview` — Previews the production build locally
+
+---
 
 ## Environment Variables
-- `PORT` - Backend HTTP and Socket.IO port (default `8000`)
-- `MONGODB_URI` - MongoDB connection string from `backend/.env`
+
+### Backend (`backend/`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `PORT` | No | `8000` | HTTP and Socket.IO server port |
+| `MONGODB_URI` | No | — | MongoDB connection string; if omitted, guest mode is active |
+| `NODE_ENV` | No | `development` | Node environment (`production` in Render) |
+
+### Frontend (`frontend/`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | No | `http://localhost:8000` | Backend API and Socket.IO base URL |
+
+---
+
+## HTTP API Endpoints
+
+### Health & Status
+
+- `GET /api/v1/health` — Returns service status and `database: "connected"` or `"disconnected"`.
+- `GET /home` — Returns MyTime server status.
+
+### Users & Activity (`/api/v1/users`)
+
+- `POST /api/v1/users/register` — Register a new user (`name`, `username`, `password`).
+- `POST /api/v1/users/login` — Authenticate user and return a session token (`username`, `password`).
+- `POST /api/v1/users/add_to_activity` — Save a meeting code to user history (`token`, `meeting_code`).
+- `GET /api/v1/users/get_all_activity` — Retrieve user meeting history (`?token=...`).
+
+---
+
+## WebSocket Events (Socket.IO)
+
+| Event | Direction | Description |
+| --- | --- | --- |
+| `join-call` | Client → Server | Joins a room channel identified by the room path/URL |
+| `user-joined` | Server → Client | Notifies peers of the newly connected socket ID and room member list |
+| `signal` | Bidirectional | Relays WebRTC SDP offers/answers and ICE candidates between peers |
+| `chat-message` | Bidirectional | Sends and broadcasts in-call text messages (`data`, `sender`, `socketId`) |
+| `user-left` | Server → Client | Notifies remaining peers when a participant disconnects |
+
+---
 
 ## Deployment
-The frontend and backend deploy as separate services. The frontend calls the backend for profile registration and video-call signaling.
 
-### Render Backend
-- Create a Blueprint from this repository using `render.yaml`.
-- Set `MONGODB_URI` as a secret environment variable in Render. Do not commit credentials.
-- Render assigns `PORT` automatically. Verify the deployment at `/api/v1/health`.
-- Ensure MongoDB Atlas network access allows the Render service to connect.
+The frontend and backend deploy as separate services.
 
-### Vercel Frontend
-- Import this repository and set the project root directory to `frontend`.
-- `frontend/vercel.json` configures the Vite install, build, and output directory.
-- Set `VITE_API_URL` to `https://mytime-hc8c.onrender.com` for Production and Preview in Vercel.
-- The profile form posts to `/api/v1/users/register`; the call screen uses the same API base and Socket.IO endpoint. Local development defaults to `http://localhost:8000`.
+### Backend on Render
 
-## Health Check
-- `GET /api/v1/health` - Returns service status and `database: "connected"` or `"disconnected"`
-- `GET /home` - Returns MyTime server status
+1. Create a Blueprint from this repository using `render.yaml` (`rootDir: backend`, `buildCommand: npm ci`, `startCommand: npm start`, `healthCheckPath: /api/v1/health`).
+2. Add `MONGODB_URI` as a secret environment variable in the Render dashboard.
+3. Ensure MongoDB Atlas network access allows connections from Render.
+4. Verify the deployment at `https://<your-render-service>.onrender.com/api/v1/health`.
 
-## Notes
-- Anyone with a room code can join as a guest.
-- Only a public STUN server is configured; strict networks need a TURN server.
-- Camera and microphone need HTTPS or `localhost`.
-- Check `GET /api/v1/health` to confirm MongoDB connection status.
-- Socket.IO uses WebSocket with polling fallback.
-- Reconnection is enabled for active MyTime calls.
+### Frontend on Vercel
 
-## Quick Verification
-- Confirm `GET /api/v1/health` returns HTTP 200 before testing calls.
-- Verify `VITE_API_URL` matches your deployed backend origin.
-- Test camera and microphone permissions in two separate browser tabs.
-- Use the room chat drawer to verify Socket.IO `chat-message` delivery.
-- Check `user-joined` and `user-left` events in the browser console.
-- Ensure WebRTC ICE candidates exchange when joining the same room code.
-- Confirm guest mode works even when `MONGODB_URI` is not set.
-- Keep `PORT` configured on the backend host (defaults to `8000` locally).
-- Use HTTPS in production so `navigator.mediaDevices` is available.
-- Reloading the room page rejoins the Socket.IO channel cleanly.
-- Screen sharing tracks replace the outgoing video stream while active.
-- Ending a call stops local media tracks and closes peer connections.
-- Review `frontend/vercel.json` and `render.yaml` before deploying updates.
+1. Import this repository in Vercel and set the root directory to `frontend`.
+2. `frontend/vercel.json` configures the Vite install (`npm ci`), build (`npm run build`), and output (`dist`).
+3. Set `VITE_API_URL` to your deployed backend URL (for example, `https://mytime-hc8c.onrender.com`) for Production and Preview environments.
+
+---
+
+## Notes & Troubleshooting
+
+- **Camera & Microphone Permissions**: Browsers require HTTPS or `localhost` to access `navigator.mediaDevices`.
+- **NAT / Firewall Traversal**: Only a public STUN server is configured by default; strict corporate or symmetric NAT networks require a TURN server.
+- **Guest Mode**: Anyone with a room link/code can join a call directly, and authentication falls back to guest mode if `MONGODB_URI` is unset.
