@@ -72,3 +72,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 ## Quick Verification
 - Confirm `GET /api/v1/health` returns HTTP 200 before testing calls.
 - Verify `VITE_API_URL` matches your deployed backend origin.
+- Test camera and microphone permissions in two separate browser tabs.
