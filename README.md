@@ -76,3 +76,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Use the room chat drawer to verify Socket.IO `chat-message` delivery.
 - Check `user-joined` and `user-left` events in the browser console.
 - Ensure WebRTC ICE candidates exchange when joining the same room code.
+- Confirm guest mode works even when `MONGODB_URI` is not set.
