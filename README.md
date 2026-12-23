@@ -70,3 +70,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Reconnection is enabled for active MyTime calls.
 
 ## Quick Verification
+- Confirm `GET /api/v1/health` returns HTTP 200 before testing calls.
