@@ -77,3 +77,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Check `user-joined` and `user-left` events in the browser console.
 - Ensure WebRTC ICE candidates exchange when joining the same room code.
 - Confirm guest mode works even when `MONGODB_URI` is not set.
+- Keep `PORT` configured on the backend host (defaults to `8000` locally).
