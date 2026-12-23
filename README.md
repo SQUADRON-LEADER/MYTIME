@@ -79,3 +79,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Confirm guest mode works even when `MONGODB_URI` is not set.
 - Keep `PORT` configured on the backend host (defaults to `8000` locally).
 - Use HTTPS in production so `navigator.mediaDevices` is available.
+- Reloading the room page rejoins the Socket.IO channel cleanly.
