@@ -75,3 +75,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Test camera and microphone permissions in two separate browser tabs.
 - Use the room chat drawer to verify Socket.IO `chat-message` delivery.
 - Check `user-joined` and `user-left` events in the browser console.
+- Ensure WebRTC ICE candidates exchange when joining the same room code.
