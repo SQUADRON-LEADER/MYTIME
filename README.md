@@ -74,3 +74,4 @@ The frontend and backend deploy as separate services. The frontend calls the bac
 - Verify `VITE_API_URL` matches your deployed backend origin.
 - Test camera and microphone permissions in two separate browser tabs.
 - Use the room chat drawer to verify Socket.IO `chat-message` delivery.
+- Check `user-joined` and `user-left` events in the browser console.
