@@ -93,6 +93,7 @@ npm run dev
 ```
 
 - Starts the Vite dev server at `http://localhost:5630` (the port is strict, so Vite exits rather than choosing another port if it is occupied).
+- The `/api` and `/socket.io` development proxies target `http://localhost:8000`; they apply only to `npm run dev`, so production and preview builds must use a reachable backend origin through `VITE_API_URL`.
 - Other available scripts:
   - `npm run build` — Runs `tsc --noEmit && vite build`
   - `npm run lint` — Runs `oxlint`
