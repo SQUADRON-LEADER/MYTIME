@@ -148,6 +148,8 @@ Passwords are stored as bcrypt hashes. After login, the frontend keeps the sessi
 | `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
 | `user-left` | Server → Client | Notifies remaining peers when a participant disconnects |
 
+Room membership and chat history live in backend memory, not MongoDB. Each room retains at most 200 recent messages while occupied, and its history is discarded after the last participant leaves or the server restarts.
+
 ---
 
 ## Deployment
