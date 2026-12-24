@@ -147,7 +147,7 @@ Passwords are stored as bcrypt hashes. After login, the frontend keeps the sessi
 | `user-joined` | Server → Client | Broadcasts the joining socket ID and the current socket-ID list to every room participant; the newcomer uses the list to start peer connections |
 | `signal` | Bidirectional | Relays WebRTC SDP offers/answers and ICE candidates to a target socket only when that socket is a current member of the sender's room |
 | `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
-| `user-left` | Server → Client | Notifies remaining peers when a participant disconnects |
+| `user-left` | Server → Client | Notifies remaining room members when a participant disconnects or leaves; the server removes the empty room |
 
 Room membership and chat history live in backend memory, not MongoDB. Each room retains at most 200 recent messages while occupied, and its history is discarded after the last participant leaves or the server restarts.
 
