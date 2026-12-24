@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { brand } from '../content'
+import { brand, hero } from '../content'
 import { LogoMark } from '../components/Nav'
 import { addToHistory, getHistory, login, register, session, type Meeting } from './api'
 import Room from './Room'
@@ -36,17 +36,30 @@ export default function Call() {
   const leave = () => { local?.getTracks().forEach((t) => t.stop()); setLocal(null) }
 
   return (
-    <main className="call">
-      <a className="call__logo" href="#top"><LogoMark /> <span className="brand-wordmark">{brand.name}</span></a>
+    <main className={`call ${local ? 'call--room' : ''}`}>
+      <header className="call__top">
+        <a className="call__logo" href="#top"><LogoMark /> <span className="brand-wordmark">{brand.name}</span></a>
+        {!local && <a className="chip" href="#top">Back to home</a>}
+      </header>
       {local ? <Room code={code} name={name.trim()} local={local} onLeave={leave} /> : (
         <div className="lobby">
-          <form onSubmit={join}>
-            <h1>{brand.cta}</h1>
-            <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required /></label>
-            <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={200} required /></label>
-            <button>Join room</button>
-          </form>
-          <Account token={token} onToken={(t) => { session.set(t); setToken(t) }} onPick={setCode} />
+          <section className="lobby__hero">
+            <img src={`${import.meta.env.BASE_URL}img/frame-blankets.webp`} alt="" />
+            <div>
+              <h1 className="display display--sm">{hero.titleTop} <em>{hero.titleBottom}</em></h1>
+              <p>One link, up to 12 people, nothing to download.</p>
+            </div>
+          </section>
+          <div className="lobby__side">
+            <form className="card" onSubmit={join}>
+              <h2>{brand.cta}</h2>
+              <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="How others see you" autoComplete="name" required /></label>
+              <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={200} required /></label>
+              <button className="btn">Join room <span aria-hidden="true">→</span></button>
+              <p className="hint">Your browser will ask for camera and microphone access.</p>
+            </form>
+            <Account token={token} onToken={(t) => { session.set(t); setToken(t) }} onPick={setCode} />
+          </div>
         </div>
       )}
     </main>
@@ -76,28 +89,30 @@ function Account({ token, onToken, onPick }: { token: string; onToken: (t: strin
   }
 
   if (token) return (
-    <section>
+    <section className="card">
       <h2>Recent rooms</h2>
       {error && <p role="alert">{error}</p>}
-      <ul>
+      <ul className="history">
         {meetings.map((m) => (
-          <li key={m._id}><button type="button" onClick={() => onPick(m.meetingCode)}>{m.meetingCode}</button> {new Date(m.date).toLocaleDateString()}</li>
+          <li key={m._id}><button type="button" className="chip" onClick={() => onPick(m.meetingCode)}>{m.meetingCode}</button><time>{new Date(m.date).toLocaleDateString()}</time></li>
         ))}
       </ul>
       {!meetings.length && !error && <p>No rooms yet.</p>}
-      <button type="button" onClick={() => { onToken(''); setMeetings([]); setError('') }}>Log out</button>
+      <button type="button" className="is-link" onClick={() => { onToken(''); setMeetings([]); setError('') }}>Log out</button>
     </section>
   )
 
   return (
+    <details className="card">
+      <summary>{isNew ? 'Create account' : 'Log in'} <small>optional, saves your rooms</small></summary>
     <form onSubmit={submit}>
-      <h2>{isNew ? 'Create account' : 'Log in'} <small>(optional, saves history)</small></h2>
       {isNew && <label>Name<input name="name" required /></label>}
       <label>Username<input name="username" autoComplete="username" required /></label>
       <label>Password<input name="password" type="password" autoComplete={isNew ? 'new-password' : 'current-password'} required /></label>
       {error && <p role="alert">{error}</p>}
-      <button>{isNew ? 'Sign up' : 'Log in'}</button>
+      <button className="chip is-on">{isNew ? 'Sign up' : 'Log in'}</button>
       <button type="button" className="is-link" onClick={() => { setNew(!isNew); setError('') }}>{isNew ? 'I have an account' : 'Create an account'}</button>
     </form>
+    </details>
   )
 }
