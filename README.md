@@ -10,7 +10,7 @@ MyTime is a real-time peer-to-peer video calling and room collaboration applicat
 - **Instant Guest Rooms**: Join or start a room using any room code without requiring an account.
 - **Real-Time Room Chat**: Live messaging over Socket.IO with message history synced to newly joined participants.
 - **Screen Sharing**: Share your screen directly inside an active call.
-- **User Accounts & History**: Register, sign in, and record meeting activity with automatic guest-mode fallback when `MONGODB_URI` is not configured.
+- **Optional Accounts & History**: Register and sign in to save recent room activity in MongoDB; calls remain available without an account or database connection.
 - **Health Monitoring**: Built-in `/api/v1/health` endpoint reporting service and database connection status.
 
 ---
