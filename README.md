@@ -106,6 +106,8 @@ npm run dev
 | `MONGODB_URI` | No | — | MongoDB connection string; if omitted, guest mode is active |
 | `NODE_ENV` | No | `development` | Node environment (`production` in Render) |
 
+For local development, place these variables in `backend/.env`; the backend loads that file relative to `backend/src/app.js`.
+
 ### Frontend (`frontend/`)
 
 | Variable | Required | Default | Description |
