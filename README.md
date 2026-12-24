@@ -88,7 +88,7 @@ npm install
 npm run dev
 ```
 
-- Starts the Vite dev server (defaults to `http://localhost:5173`).
+- Starts the Vite dev server at `http://localhost:5630` (the port is strict, so Vite exits rather than choosing another port if it is occupied).
 - Other available scripts:
   - `npm run build` — Runs `tsc --noEmit && vite build`
   - `npm run lint` — Runs `oxlint`
