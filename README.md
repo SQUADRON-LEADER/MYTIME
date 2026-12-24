@@ -143,6 +143,7 @@ Passwords are stored as bcrypt hashes. After login, the frontend keeps the sessi
 | Event | Direction | Description |
 | --- | --- | --- |
 | `join-call` | Client → Server | Joins the room identified by the room code in the invite URL; codes must be non-empty strings of at most 200 characters |
+| `room-full` | Server → Client | Rejects the join when 12 participants are already in the room |
 | `user-joined` | Server → Client | Broadcasts the joining socket ID and the current socket-ID list to every room participant; the newcomer uses the list to start peer connections |
 | `signal` | Bidirectional | Relays WebRTC SDP offers/answers and ICE candidates to a target socket only when that socket is a current member of the sender's room |
 | `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
