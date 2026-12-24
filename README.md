@@ -173,6 +173,8 @@ The frontend and backend deploy as separate services.
 3. Ensure MongoDB Atlas network access allows connections from Render.
 4. Verify the deployment at `https://<your-render-service>.onrender.com/api/v1/health`.
 
+Render's health check confirms that the HTTP service responds; inspect the JSON `database` field separately to confirm MongoDB connectivity before testing account features.
+
 ### Frontend on Vercel
 
 1. Import this repository in Vercel and set the root directory to `frontend`.
