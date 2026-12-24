@@ -82,6 +82,8 @@ npm run dev
 npm test
 ```
 
+The backend `node:test` suite covers malformed authentication input, account behavior without MongoDB, room capacity, and cleanup of temporary chat history.
+
 ### 2. Start the Frontend
 
 ```bash
