@@ -123,6 +123,8 @@ For local development, place these variables in `backend/.env`; the backend load
 - `GET /api/v1/health` — Returns service status and `database: "connected"` or `"disconnected"`.
 - `GET /home` — Returns MyTime server status.
 
+The HTTP server starts before the MongoDB connection completes. The health route reports the current database state, and a failed connection is retried after 30 seconds; an `ok` service status does not mean account storage is ready.
+
 ### Users & Activity (`/api/v1/users`)
 
 - `POST /api/v1/users/register` — Register with non-empty `name`, `username`, and `password` strings (up to 200 characters each); returns `201` on success and `409` when the username is already taken.
