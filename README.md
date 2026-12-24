@@ -125,7 +125,7 @@ For local development, place these variables in `backend/.env`; the backend load
 
 ### Users & Activity (`/api/v1/users`)
 
-- `POST /api/v1/users/register` — Register a new user (`name`, `username`, `password`).
+- `POST /api/v1/users/register` — Register with non-empty `name`, `username`, and `password` strings (up to 200 characters each); returns `201` on success and `409` when the username is already taken.
 - `POST /api/v1/users/login` — Authenticate user and return a session token (`username`, `password`).
 - `POST /api/v1/users/add_to_activity` — Save a meeting code to user history (`token`, `meeting_code`).
 - `GET /api/v1/users/get_all_activity` — Retrieve user meeting history (`?token=...`).
