@@ -9,6 +9,7 @@ MyTime is a real-time peer-to-peer video calling and room collaboration applicat
 - **Peer-to-Peer WebRTC Video & Audio**: Direct browser-to-browser media streams with camera and microphone toggles.
 - **Instant Guest Rooms**: Join or start a room using any room code without requiring an account.
 - **Room Links**: A new room receives an eight-character code, stored in the URL fragment as `#/call/<code>`; copy the invite link to let others join the same room.
+- **Participant Names**: Joining the lobby requires a display name of up to 60 characters; an account is optional and is not used as the in-call identity.
 - **Real-Time Room Chat**: Live messaging over Socket.IO with message history synced to newly joined participants.
 - **Screen Sharing**: Share your screen directly inside an active call.
 - **Optional Accounts & History**: Register and sign in to save recent room activity in MongoDB; calls remain available without an account or database connection.
