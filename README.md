@@ -61,7 +61,7 @@ MyTime is a real-time peer-to-peer video calling and room collaboration applicat
 
 ### Prerequisites
 
-- **Node.js** 18+ and **npm**
+- **Node.js** `^20.19.0` or `>=22.12.0` and **npm** (Vite 8 requires one of these Node.js versions).
 - Optional: A **MongoDB** connection string (`MONGODB_URI`) if you want persistent user accounts and call history. Without `MONGODB_URI`, the backend runs in guest mode.
 
 ### 1. Start the Backend
