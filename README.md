@@ -121,6 +121,8 @@ For local development, place these variables in `backend/.env`; the backend load
 
 Set `VITE_API_URL` to the backend origin only, such as `https://mytime-api.example.com`; do not append an API route. The client removes trailing slashes and builds the REST and Socket.IO paths from that origin.
 
+Every `VITE_*` variable is exposed in the browser bundle. Never put `MONGODB_URI`, passwords, API secrets, or other credentials in frontend variables; configure secrets only in the backend environment.
+
 ---
 
 ## HTTP API Endpoints
