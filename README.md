@@ -127,7 +127,7 @@ For local development, place these variables in `backend/.env`; the backend load
 
 - `POST /api/v1/users/register` — Register with non-empty `name`, `username`, and `password` strings (up to 200 characters each); returns `201` on success and `409` when the username is already taken.
 - `POST /api/v1/users/login` — Accepts non-empty `username` and `password` strings (up to 200 characters); returns `{ "token": "..." }` on success or `401` for invalid credentials.
-- `POST /api/v1/users/add_to_activity` — Save a meeting code to user history (`token`, `meeting_code`).
+- `POST /api/v1/users/add_to_activity` — Accepts `token` and `meeting_code` in JSON; both must be non-empty strings of at most 200 characters. Returns `201` when the room is saved, `400` for a missing room code, and `401` for a missing or invalid token.
 - `GET /api/v1/users/get_all_activity` — Retrieve user meeting history (`?token=...`).
 
 ---
