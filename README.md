@@ -151,6 +151,8 @@ Passwords are stored as bcrypt hashes. After login, the frontend keeps the sessi
 
 Room membership and chat history live in backend memory, not MongoDB. Each room retains at most 200 recent messages while occupied, and its history is discarded after the last participant leaves or the server restarts.
 
+Calls use a peer-to-peer mesh: the backend relays signaling only, while each browser negotiates a separate `RTCPeerConnection` with every other participant. The 12-person room cap limits the number of peer connections each browser must maintain.
+
 ---
 
 ## Deployment
