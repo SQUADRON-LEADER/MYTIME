@@ -116,6 +116,8 @@ For local development, place these variables in `backend/.env`; the backend load
 | --- | --- | --- | --- |
 | `VITE_API_URL` | No | Empty (same origin) | Backend API and Socket.IO base URL. During local development, Vite proxies `/api` and `/socket.io` to `http://localhost:8000`; set this variable to the deployed backend origin when frontend and backend are hosted separately. |
 
+Set `VITE_API_URL` to the backend origin only, such as `https://mytime-api.example.com`; do not append an API route. The client removes trailing slashes and builds the REST and Socket.IO paths from that origin.
+
 ---
 
 ## HTTP API Endpoints
