@@ -181,6 +181,8 @@ Render's health check confirms that the HTTP service responds; inspect the JSON 
 2. `frontend/vercel.json` configures the Vite install (`npm ci`), build (`npm run build`), and output (`dist`).
 3. Set `VITE_API_URL` to your deployed backend URL (for example, `https://mytime-hc8c.onrender.com`) for Production and Preview environments.
 
+Vite embeds `VITE_*` values into the frontend bundle at build time; update the appropriate Vercel environment and redeploy after changing the backend URL.
+
 ---
 
 ## Notes & Troubleshooting
