@@ -132,6 +132,8 @@ For local development, place these variables in `backend/.env`; the backend load
 
 All four account and history endpoints return `503 Service Unavailable` while MongoDB is disconnected; room signaling and calls continue independently.
 
+Passwords are stored as bcrypt hashes. After login, the frontend keeps the session token in browser `localStorage` under `mytime-token`; it sends the token in the history request body or query string, so production deployments should use HTTPS and treat the token as a credential.
+
 ---
 
 ## WebSocket Events (Socket.IO)
