@@ -130,6 +130,8 @@ For local development, place these variables in `backend/.env`; the backend load
 - `POST /api/v1/users/add_to_activity` — Accepts `token` and `meeting_code` in JSON; both must be non-empty strings of at most 200 characters. Returns `201` when the room is saved, `400` for a missing room code, and `401` for a missing or invalid token.
 - `GET /api/v1/users/get_all_activity?token=...` — Returns the authenticated user's most recent 50 room records as a JSON array, newest first; a missing or invalid token returns `401`.
 
+All four account and history endpoints return `503 Service Unavailable` while MongoDB is disconnected; room signaling and calls continue independently.
+
 ---
 
 ## WebSocket Events (Socket.IO)
