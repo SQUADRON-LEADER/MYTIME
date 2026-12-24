@@ -103,7 +103,7 @@ npm run dev
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `PORT` | No | `8000` | HTTP and Socket.IO server port |
-| `MONGODB_URI` | No | — | MongoDB connection string; if omitted, guest mode is active |
+| `MONGODB_URI` | No | — | MongoDB connection string; if omitted or unreachable, account registration, login, and saved history are unavailable, but guest calls still work |
 | `NODE_ENV` | No | `development` | Node environment (`production` in Render) |
 
 For local development, place these variables in `backend/.env`; the backend loads that file relative to `backend/src/app.js`.
