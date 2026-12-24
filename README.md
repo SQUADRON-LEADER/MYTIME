@@ -177,5 +177,5 @@ The frontend and backend deploy as separate services.
 ## Notes & Troubleshooting
 
 - **Camera & Microphone Permissions**: Browsers require HTTPS or `localhost` to access `navigator.mediaDevices`.
-- **NAT / Firewall Traversal**: Only a public STUN server is configured by default; strict corporate or symmetric NAT networks require a TURN server.
+- **NAT / Firewall Traversal**: The client currently uses Google's public `stun:stun.l.google.com:19302` server and has no TURN configuration; restrictive corporate firewalls or symmetric NAT may require adding a TURN service before calls can connect reliably.
 - **Guest Mode**: Anyone with a room link/code can join a call directly, and authentication falls back to guest mode if `MONGODB_URI` is unset.
