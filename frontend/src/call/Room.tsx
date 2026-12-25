@@ -40,7 +40,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           {peers.map((p, i) => <Video key={p.id} stream={p.stream} label={`Guest ${i + 1}`} />)}
           {!peers.length && (
             <div className="tile tile--invite">
-              <h2>Waiting for others</h2>
+              <h2>Waiting for others<span className="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
               <p>Send the link to bring people into this room.</p>
               <button className="btn" onClick={copy}>{copied ? 'Link copied' : 'Copy invite link'}</button>
             </div>

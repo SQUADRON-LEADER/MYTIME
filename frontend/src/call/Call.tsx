@@ -44,14 +44,17 @@ export default function Call() {
       {local ? <Room code={code} name={name.trim()} local={local} onLeave={leave} /> : (
         <div className="lobby">
           <section className="lobby__hero">
-            <img src={`${import.meta.env.BASE_URL}img/frame-blankets.webp`} alt="" />
-            <div>
-              <h1 className="display display--sm">{hero.titleTop} <em>{hero.titleBottom}</em></h1>
+            <div className="lobby__photo"><img src={`${import.meta.env.BASE_URL}img/frame-blankets.webp`} alt="Friends wrapped in blankets, laughing around a lantern" /></div>
+            <div className="lobby__words">
+              <h1 className="display display--sm">
+                <span className="rise"><span>{hero.titleTop}</span></span>
+                <span className="rise"><em>{hero.titleBottom}</em></span>
+              </h1>
               <p>One link, up to 12 people, nothing to download.</p>
             </div>
           </section>
           <div className="lobby__side">
-            <form className="card" onSubmit={join}>
+            <form className="join" onSubmit={join}>
               <h2>{brand.cta}</h2>
               <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="How others see you" autoComplete="name" required /></label>
               <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={200} required /></label>
@@ -89,7 +92,7 @@ function Account({ token, onToken, onPick }: { token: string; onToken: (t: strin
   }
 
   if (token) return (
-    <section className="card">
+    <section className="account">
       <h2>Recent rooms</h2>
       {error && <p role="alert">{error}</p>}
       <ul className="history">
@@ -103,7 +106,7 @@ function Account({ token, onToken, onPick }: { token: string; onToken: (t: strin
   )
 
   return (
-    <details className="card">
+    <details className="account">
       <summary>{isNew ? 'Create account' : 'Log in'} <small>optional, saves your rooms</small></summary>
     <form onSubmit={submit}>
       {isNew && <label>Name<input name="name" required /></label>}
