@@ -8,9 +8,17 @@ const KINDS = ['audio', 'video'] as const
 
 export interface Message { data: string; sender: string; mine: boolean }
 export interface Peer { id: string; stream: MediaStream }
+export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
+export interface Me { name: string; mic: boolean; cam: boolean; hand: boolean }
+export interface Reaction { key: number; from: string; emoji: string }
+
 type Signal = { sdp?: RTCSessionDescriptionInit; ice?: RTCIceCandidateInit }
 
-export function useRoom(code: string, local: MediaStream) {
+export function useRoom(code: string, local: MediaStream, me: Me) {
+  const [info, setInfo] = useState<Record<string, Partial<Me>>>({})
+  const [reactions, setReactions] = useState<Reaction[]>([])
+  const meRef = useRef(me)
+  meRef.current = me
   const [peers, setPeers] = useState<Peer[]>([])
   const [messages, setMessages] = useState<Message[]>([])
   const [status, setStatus] = useState('Connecting…')
@@ -31,6 +39,7 @@ export function useRoom(code: string, local: MediaStream) {
       conns.get(id)?.close()
       conns.delete(id)
       setPeers((p) => p.filter((x) => x.id !== id))
+      setInfo((i) => Object.fromEntries(Object.entries(i).filter(([key]) => key !== id)))
     }
     const dropAll = () => [...conns.keys()].forEach(drop)
 
@@ -54,11 +63,26 @@ export function useRoom(code: string, local: MediaStream) {
       socket.emit('signal', id, { sdp: pc.localDescription })
     }
 
+    const timers = new Set<number>()
+    let count = 0
+    const show = (from: string, emoji: string) => {
+      const key = ++count
+      setReactions((r) => [...r.slice(-11), { key, from, emoji }])
+      const t = window.setTimeout(() => { timers.delete(t); setReactions((r) => r.filter((x) => x.key !== key)) }, 2400)
+      timers.add(t)
+    }
+    showRef.current = show
+    socket.on('peer-event', (from: string, { reaction, ...state }: Partial<Me> & { reaction?: string }) => {
+      if (reaction) return show(from, reaction)
+      setInfo((i) => ({ ...i, [from]: { ...i[from], ...state } }))
+    })
+
     socket.on('connect', () => { dropAll(); setMessages([]); setStatus(''); socket.emit('join-call', code) })
     socket.on('connect_error', () => setStatus('Cannot reach the server. Retrying…'))
     socket.on('disconnect', () => setStatus('Connection lost. Reconnecting…'))
     socket.on('room-full', () => setStatus('This room is full (12 people).'))
     socket.on('user-joined', (joined: string, all: string[]) => {
+      socket.emit('peer-event', meRef.current) // so the newcomer learns who is already here
       if (joined === socket.id) all.filter((id) => id !== socket.id).forEach((id) => void offer(id))
     })
     socket.on('user-left', drop)
@@ -85,11 +109,17 @@ export function useRoom(code: string, local: MediaStream) {
 
     return () => {
       socket.disconnect()
+      timers.forEach((t) => clearTimeout(t))
       dropAll()
       screen.current?.stop()
       screen.current = null
     }
   }, [code, local])
+
+  const showRef = useRef<(from: string, emoji: string) => void>(() => {})
+  const react = (emoji: string) => { socketRef.current?.emit('peer-event', { reaction: emoji }); showRef.current('me', emoji) }
+
+  useEffect(() => { socketRef.current?.emit('peer-event', meRef.current) }, [me.name, me.mic, me.cam, me.hand])
 
   const swapVideo = () => {
     for (const pc of pcs.current.values())
@@ -112,5 +142,5 @@ export function useRoom(code: string, local: MediaStream) {
 
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { peers, messages, status, send, sharing, toggleShare }
+  return { peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }

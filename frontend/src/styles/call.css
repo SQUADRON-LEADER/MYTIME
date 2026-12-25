@@ -102,3 +102,36 @@
   .room__bar button { padding: 0 14px; }
   .chat { height: 360px; }
 }
+
+.room--wide { grid-template-columns: minmax(0, 1fr); }
+.chat[hidden] { display: none; }
+.room__status time { color: var(--paper); }
+.room__grid.has-pin { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: 140px; }
+.has-pin .tile.is-pinned { grid-column: 1 / -1; grid-row: 1; min-height: 280px; }
+.tile { transition: border-color 0.15s; }
+.tile.is-speaking { border-color: var(--red-hi); }
+.tile figcaption { display: flex; align-items: center; gap: 8px; }
+.meter { display: flex; align-items: center; gap: 2px; height: 14px; }
+.meter i { width: 3px; height: 14px; border-radius: 2px; background: var(--red-hi); scale: 1 calc(0.25 + var(--level, 0) * 0.75); transition: scale 0.08s; }
+.meter i:nth-child(2) { scale: 1 calc(0.25 + var(--level, 0)); }
+.tile__muted { display: flex; color: var(--red-hi); }
+.tile__muted svg, .tile__pin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile__pin { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(7, 4, 4, 0.75); }
+.call .tile__pin[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.tile__hand { position: absolute; top: 12px; left: 12px; font-size: 30px; transform-origin: 70% 90%; animation: wave 0.9s ease-in-out 3; }
+.float { position: absolute; bottom: 12%; z-index: 2; font-size: 40px; pointer-events: none; animation: float 2.4s var(--out) both; }
+.room__dock { position: relative; align-self: center; max-width: 100%; }
+.reactions { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; display: flex; gap: 4px; padding: 6px; background: var(--deep); border: 1px solid var(--line-d); border-radius: 999px; z-index: 6; animation: up 0.25s var(--out); }
+.reactions button { width: 44px; height: 44px; border-radius: 50%; font-size: 22px; transition: translate 0.2s var(--out), scale 0.1s; }
+.reactions button:hover { translate: 0 -4px; }
+.room__bar button.is-icon { position: relative; width: 48px; padding: 0; }
+.room__bar em { position: absolute; top: -4px; right: -4px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--red); color: var(--ink); font-size: 12px; font-style: normal; font-weight: 600; animation: badge 0.35s var(--out); }
+@keyframes float { from { opacity: 0; transform: translateY(20px) scale(0.6); } 15% { opacity: 1; } 75% { opacity: 1; } to { opacity: 0; transform: translateY(-160px) scale(1.15); } }
+@keyframes wave { 25% { rotate: 16deg; } 75% { rotate: -10deg; } }
+@keyframes badge { from { scale: 0.3; } }
+@media (max-width: 1200px) { .room__bar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .room__bar button { padding: 0 14px; } }
+@media (max-width: 900px) {
+  .room__dock { position: sticky; bottom: 12px; z-index: 5; }
+  .room__bar { position: static; flex-wrap: wrap; justify-content: center; border-radius: 28px; }
+  .has-pin .tile.is-pinned { min-height: 240px; }
+}
