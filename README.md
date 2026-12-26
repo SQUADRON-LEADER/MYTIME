@@ -1,27 +1,68 @@
-# MyTime
+# MyTime: free video calls in your browser
 
-MyTime is a real-time peer-to-peer video calling and room collaboration application. It pairs a **React + TypeScript + Vite** frontend with an **Express + Socket.IO + MongoDB** backend for signaling, user accounts, and session history.
+**Live site: [mytime-iu.vercel.app](https://mytime-iu.vercel.app/)**
 
-## Product Preview
+MyTime is a free video calling app that runs entirely in the browser. There is nothing to download and no account is needed: open the site, start a room, send one link, and up to 12 people can talk face to face. Inside the call you get chat, screen sharing, a shared whiteboard, polls, a countdown timer, tic-tac-toe and more.
 
-![MyTime landing page](frontend/public/img/mytime-home.png)
+It is built with **React, TypeScript and Vite** on the frontend and **Express, Socket.IO and MongoDB** on the backend. Audio and video travel directly between browsers over **WebRTC**; the server only helps them find each other.
 
-The landing page introduces the product and leads into the call lobby. The call experience is available at `#/call`; a room link uses `#/call/<room-code>` so guests can join the same active room without creating an account.
+## Screenshots
+
+Sample photos stand in for camera feeds in the call screenshots.
+
+### Home page
+![MyTime home page with the headline Make time face to face](docs/screenshots/01-home.jpg)
+
+### Scroll story
+![Feature section with photos around a short description](docs/screenshots/02-features.jpg)
+
+### Lobby: enter your name and join
+![Call lobby with name and room code fields](docs/screenshots/03-lobby.jpg)
+
+### Video call with chat
+![Three people in a video call with the chat panel open](docs/screenshots/04-call-chat.jpg)
+
+### Polls and countdown timer
+![Activities panel showing a live poll and a countdown](docs/screenshots/05-activities.jpg)
+
+### Shared whiteboard
+![Whiteboard shared by everyone in the call](docs/screenshots/06-whiteboard.jpg)
+
+### Create an account
+![Sign-up form with a password strength meter](docs/screenshots/07-sign-up.jpg)
+
+### On a phone
+
+<img src="docs/screenshots/08-mobile.jpg" alt="MyTime lobby on a phone screen" width="300">
 
 ---
 
 ## Features
 
-- **Peer-to-Peer WebRTC Video & Audio**: Direct browser-to-browser media streams with camera and microphone toggles.
-- **Instant Guest Rooms**: Join or start a room using any room code without requiring an account.
-- **Room Links**: A new room receives an eight-character code, stored in the URL fragment as `#/call/<code>`; copy the invite link to let others join the same room.
-- **Participant Names**: Joining the lobby requires a display name of up to 60 characters; an account is optional and is not used as the in-call identity.
-- **Real-Time Room Chat**: Live messaging over Socket.IO with message history synced to newly joined participants.
-- **Screen Sharing**: Share your screen directly inside an active call.
-- **Optional Accounts & History**: Register and sign in to save recent room activity in MongoDB; calls remain available without an account or database connection.
-- **Health Monitoring**: Built-in `/api/v1/health` endpoint reporting service and database connection status.
+### Calling
+- **Video and audio** sent peer to peer with WebRTC, with microphone and camera toggles.
+- **No sign-up needed.** Guests join with a name and a room code.
+- **One-link invites** in the form `#/call/<room-code>`. A new room gets an eight-character code.
+- **Up to 12 people** per room.
+- **Screen sharing** of a screen, window or tab.
+- **Pin** any tile to make it large, or switch on the **3D stage** layout.
+- **Works without a camera.** It falls back to microphone only, then to chat only.
+- **Keyboard shortcuts:** `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 
----
+### Together in the room
+- **Live chat**, with earlier messages shown to people who join late.
+- **Emoji reactions** and **raise hand**.
+- **Whiteboard** that everyone draws on, in five ink colours.
+- **Polls** with up to four options and live counts.
+- **Countdown timer** of 1, 5 or 10 minutes.
+- **Tic-tac-toe**, **dice** and **pick someone** (the server chooses, so it is fair).
+- **Camera filters** (noir, warm, soft, vivid) and a **snapshot** button.
+
+### Optional accounts
+- Save your recent rooms and rejoin them with one click.
+- **Keep me signed in** for 30 days, password strength meter, show/hide and Caps Lock notice.
+- **Change password**, **sign out everywhere**, **clear history** and **delete account**.
+- **Forgot password** using a one-time recovery code.
 
 ## Using MyTime
 
@@ -38,6 +79,20 @@ The landing page introduces the product and leads into the call lobby. The call 
 11. **Use room chat**: Send text messages to everyone currently in the room. Messages are limited to 2,000 characters and are retained only while the room remains active.
 12. **Save recent rooms**: Create an account or log in if MongoDB is configured. Accounts are optional and store room activity; they do not control who may enter a room.
 13. **Leave the call**: Choose **Leave** to stop your local media tracks and disconnect from the room. Other participants remain connected until they leave.
+
+## Security
+
+- Passwords are hashed with **bcrypt** (cost 12). New ones need at least 8 characters, mixing letters with numbers or symbols.
+- Passwords found in known data breaches are refused, using the [Have I Been Pwned](https://haveibeenpwned.com/Passwords) range API. Only 5 characters of a SHA-1 hash leave the server. If the service is unreachable, the check is skipped.
+- Session tokens and recovery codes are stored only as SHA-256 hashes. Sessions expire after 1 day (30 with "keep me signed in"), at most 5 per account.
+- Tokens travel in the `Authorization` header, never in the URL.
+- Sign-in, sign-up and password reset are rate limited. Limits are held in memory and reset when the server restarts.
+- Security headers on the API, and a Content Security Policy on the frontend.
+- Browsers may call the API only from the origins in `ALLOWED_ORIGINS`.
+
+**Not included:** two-factor authentication and host approval. Anyone who has a room code can join that room, so share links only with people you trust.
+
+---
 
 ## Tech Stack
 
@@ -58,7 +113,9 @@ The landing page introduces the product and leads into the call lobby. The call 
 │   ├── package.json
 │   └── src/
 │       ├── app.js                     # Express app, health routes, MongoDB & Socket.IO bootstrap
+│       ├── middleware.js              # Rate limiter and security headers
 │       ├── controllers/
+│       │   ├── activities.js          # Polls, timer, tic-tac-toe
 │       │   ├── socketManager.js       # Socket.IO room signaling & chat handlers
 │       │   └── user.controller.js     # Auth & meeting history handlers
 │       ├── models/
@@ -124,7 +181,7 @@ flowchart LR
 ### Backend Responsibilities
 
 - `src/app.js` creates the HTTP server, mounts the user API, exposes health endpoints, attaches Socket.IO, and attempts a MongoDB connection without blocking startup.
-- `src/routes/users.routes.js` maps the account and activity endpoints to `src/controllers/user.controller.js`. The controller validates inputs, hashes registration passwords with bcrypt, issues login tokens, and persists a user's recent room history.
+- `src/routes/users.routes.js` maps the account and activity endpoints to `src/controllers/user.controller.js`. The controller validates inputs, hashes passwords with bcrypt, issues expiring sessions, handles password recovery, and persists a user's recent room history.
 - `src/controllers/socketManager.js` maintains active room membership and bounded chat history in process memory. It enforces the 12-participant room cap, relays signaling only to sockets in the same room, replays current chat history to a joining participant, and removes empty rooms.
 - `src/models/` defines the MongoDB user and meeting-history records. MongoDB is not used for room membership, messages, signaling, or media.
 
@@ -143,7 +200,7 @@ This is a peer-to-peer mesh rather than a media server architecture: each partic
 - The backend can start and serve guest calls while MongoDB is unavailable. Account and history routes return `503` until the database is connected; `/api/v1/health` reports both service and database status.
 - Active room state is local to one backend process. It is not durable or shared across multiple backend instances, so horizontally scaled deployments need a shared Socket.IO adapter and an appropriate strategy for room state.
 - The room code is an invitation identifier, not an access-control mechanism. There are no host approvals or authenticated room membership checks.
-- Socket.IO is configured to accept connections from any origin in the current backend. Production deployments should review origin restrictions and transport security for their deployment topology.
+- Cross-origin browser access is limited to `ALLOWED_ORIGINS`. This does not stop non-browser clients.
 
 ## Build and Validate
 
@@ -189,7 +246,7 @@ npm run dev
 npm test
 ```
 
-The backend `node:test` suite covers malformed authentication input, account behavior without MongoDB, room capacity, and cleanup of temporary chat history.
+The backend `node:test` suite covers sign-in, sessions, password rules and recovery, account behaviour without MongoDB, room capacity, activities, the whiteboard and chat cleanup.
 
 ### 2. Start the Frontend
 
@@ -216,6 +273,7 @@ npm run dev
 | --- | --- | --- | --- |
 | `PORT` | No | `8000` | HTTP and Socket.IO server port |
 | `MONGODB_URI` | No | — | MongoDB connection string; if omitted or unreachable, account registration, login, and saved history are unavailable, but guest calls still work |
+| `ALLOWED_ORIGINS` | No | `https://mytime-iu.vercel.app,https://mytime-virid.vercel.app` | Comma-separated sites whose browsers may call the API. Set this when you host the frontend elsewhere |
 | `NODE_ENV` | No | `development` | Node environment (`production` in Render) |
 
 For local development, place these variables in `backend/.env`; the backend loads that file relative to `backend/src/app.js`.
@@ -243,16 +301,24 @@ The HTTP server starts before the MongoDB connection completes. The health route
 
 ### Users & Activity (`/api/v1/users`)
 
-- `POST /api/v1/users/register` — Register with non-empty `name`, `username`, and `password` strings (up to 200 characters each); returns `201` on success and `409` when the username is already taken.
-- `POST /api/v1/users/login` — Accepts non-empty `username` and `password` strings (up to 200 characters); returns `{ "token": "..." }` on success or `401` for invalid credentials.
-- `POST /api/v1/users/add_to_activity` — Accepts `token` and `meeting_code` in JSON; both must be non-empty strings of at most 200 characters. Returns `201` when the room is saved, `400` for a missing room code, and `401` for a missing or invalid token.
-- `GET /api/v1/users/get_all_activity?token=...` — Returns the authenticated user's most recent 50 room records as a JSON array, newest first; a missing or invalid token returns `401`.
+Request and response bodies are JSON. Routes marked **signed in** need `Authorization: Bearer <token>`.
 
-All four account and history endpoints return `503 Service Unavailable` while MongoDB is disconnected; room signaling and calls continue independently.
+| Method and path | Access | Body | Result |
+| --- | --- | --- | --- |
+| `POST /register` | Public | `name`, `username`, `password` | `201` with a `recoveryCode`; `409` if the username is taken |
+| `POST /login` | Public | `username`, `password`, `remember` | `token` and `breached` |
+| `POST /reset_password` | Public | `username`, `recoveryCode`, `newPassword` | New `recoveryCode`; signs out every device |
+| `GET /me` | Signed in | | `name`, `username`, number of `sessions` |
+| `POST /logout` | Signed in | | Ends this session |
+| `POST /logout_all` | Signed in | | Ends every session |
+| `POST /change_password` | Signed in | `password`, `newPassword`, `remember` | New `token` |
+| `POST /recovery_code` | Signed in | `password` | New `recoveryCode` |
+| `POST /delete_account` | Signed in | `password` | Deletes the account and its history |
+| `POST /add_to_activity` | Signed in | `meeting_code` | `201` |
+| `GET /get_all_activity` | Signed in | | 50 most recent rooms, newest first |
+| `POST /clear_history` | Signed in | | Removes saved rooms |
 
-Passwords are stored as bcrypt hashes. After login, the frontend keeps the session token in browser `localStorage` under `mytime-token`; it sends the token in the history request body or query string, so production deployments should use HTTPS and treat the token as a credential.
-
----
+Common errors are `400` (bad input), `401` (wrong credentials or expired session), `429` (too many attempts) and `503` (database not connected). Calls keep working while accounts are unavailable.
 
 ## WebSocket Events (Socket.IO)
 
@@ -263,6 +329,11 @@ Passwords are stored as bcrypt hashes. After login, the frontend keeps the sessi
 | `user-joined` | Server → Client | Broadcasts the joining socket ID and the current socket-ID list to every room participant; the newcomer uses the list to start peer connections |
 | `signal` | Bidirectional | Relays WebRTC SDP offers/answers and ICE candidates to a target socket only when that socket is a current member of the sender's room |
 | `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
+| `peer-event` | Bidirectional | Name, mic, camera, hand, filter and reactions |
+| `draw`, `draw-clear` | Bidirectional | Whiteboard strokes (up to 2,000 kept per room) and clearing |
+| `activity` | Bidirectional | Poll, countdown and tic-tac-toe actions and state |
+| `roll-dice` / `dice` | Client → Server / Server → Client | Server rolls and tells everyone |
+| `pick` / `picked` | Client → Server / Server → Client | Server picks a random participant |
 | `user-left` | Server → Client | Notifies remaining room members when a participant disconnects or leaves; the server removes the empty room |
 
 Room membership and chat history live in backend memory, not MongoDB. Each room retains at most 200 recent messages while occupied, and its history is discarded after the last participant leaves or the server restarts.
@@ -301,4 +372,5 @@ Vite embeds `VITE_*` values into the frontend bundle at build time; update the a
 - **Screen Sharing**: Screen capture uses the browser's `getDisplayMedia` picker; the user must select a display, window, or tab, and dismissing the picker simply cancels sharing.
 - **NAT / Firewall Traversal**: The client currently uses Google's public `stun:stun.l.google.com:19302` server and has no TURN configuration; restrictive corporate firewalls or symmetric NAT may require adding a TURN service before calls can connect reliably.
 - **Guest Calls**: Joining a room requires no account; when `MONGODB_URI` is unset, registration and login are unavailable rather than converted into guest accounts.
+- **Forgot password**: Use **Forgot password?** in the lobby with your recovery code. Accounts without a code can create one under **Security** while signed in. There is no email reset.
 - **Room Access**: Rooms have no account-based access control or host approval; anyone with the invite link can join while the room is active, so share links only with intended participants.
