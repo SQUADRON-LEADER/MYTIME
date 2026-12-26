@@ -15,6 +15,18 @@ MyTime is a free video calling application that requires no installation and no 
 
 Audio and video are exchanged between browsers using **WebRTC**. The backend coordinates rooms and relays signaling messages; it does not receive or record media. The frontend is built with React, TypeScript and Vite, and the backend with Express, Socket.IO and MongoDB.
 
+## Contents
+
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Usage](#usage)
+- [Security](#security)
+- [Technology](#technology)
+- [Quick start](#quick-start)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Screenshots
 
 Sample photos stand in for camera feeds in the call screenshots.
