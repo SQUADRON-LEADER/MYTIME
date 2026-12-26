@@ -107,16 +107,42 @@ Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## Tech Stack
+## Technology
 
-| Layer | Technologies |
+| Layer | Stack |
 | --- | --- |
-| **Frontend** | React 19, TypeScript, Vite, Lenis, Socket.IO Client, oxlint |
-| **Backend** | Node.js (ESM), Express 5, Socket.IO 4, Mongoose 9, bcrypt, dotenv, cors |
-| **Media / Signaling** | WebRTC (`RTCPeerConnection`), Socket.IO WebSocket + polling fallback |
-| **Deployment** | Vercel (`frontend/vercel.json`), Render (`render.yaml`) |
+| Frontend | React 19, TypeScript, Vite, Lenis, Socket.IO Client |
+| Backend | Node.js, Express 5, Socket.IO 4, Mongoose 9, bcrypt |
+| Media | WebRTC with Socket.IO signaling |
+| Hosting | Vercel (frontend), Render (backend), MongoDB |
 
----
+## Quick start
+
+Requires Node.js `^20.19.0` or `>=22.12.0`. MongoDB is optional; without it, calls work and accounts are disabled.
+
+```bash
+# Terminal 1
+cd backend
+npm ci
+npm run dev
+
+# Terminal 2
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5630`.
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | Project structure and call lifecycle |
+| [API reference](docs/API.md) | HTTP endpoints and Socket.IO events |
+| [Development](docs/DEVELOPMENT.md) | Local setup, environment variables and tests |
+| [Deployment](docs/DEPLOYMENT.md) | Publishing to Render and Vercel |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems |
 
 ## Contributing
 
