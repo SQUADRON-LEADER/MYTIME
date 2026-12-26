@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { brand, hero } from '../content'
 import { LogoMark } from '../components/Nav'
-import { addToHistory, getHistory, login, register, session, type Meeting } from './api'
+import Account from './Account'
+import { addToHistory, session } from './api'
 import Room from './Room'
 
 const codeFromHash = () => {
@@ -61,61 +62,10 @@ export default function Call() {
               <button className="btn">Join room <span aria-hidden="true">→</span></button>
               <p className="hint">Your browser will ask for camera and microphone access.</p>
             </form>
-            <Account token={token} onToken={(t) => { session.set(t); setToken(t) }} onPick={setCode} />
+            <Account token={token} onToken={(t, remember) => { session.set(t, remember); setToken(t) }} onPick={setCode} />
           </div>
         </div>
       )}
     </main>
-  )
-}
-
-function Account({ token, onToken, onPick }: { token: string; onToken: (t: string) => void; onPick: (code: string) => void }) {
-  const [isNew, setNew] = useState(false)
-  const [error, setError] = useState('')
-  const [meetings, setMeetings] = useState<Meeting[]>([])
-
-  useEffect(() => {
-    if (!token) return
-    getHistory(token).then(setMeetings, (e: Error) => setError(e.message))
-  }, [token])
-
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
-    setError('')
-    try {
-      if (isNew) await register(f.name, f.username, f.password)
-      onToken((await login(f.username, f.password)).token)
-    } catch (err) {
-      setError((err as Error).message)
-    }
-  }
-
-  if (token) return (
-    <section className="account">
-      <h2>Recent rooms</h2>
-      {error && <p role="alert">{error}</p>}
-      <ul className="history">
-        {meetings.map((m) => (
-          <li key={m._id}><button type="button" className="chip" onClick={() => onPick(m.meetingCode)}>{m.meetingCode}</button><time>{new Date(m.date).toLocaleDateString()}</time></li>
-        ))}
-      </ul>
-      {!meetings.length && !error && <p>No rooms yet.</p>}
-      <button type="button" className="is-link" onClick={() => { onToken(''); setMeetings([]); setError('') }}>Log out</button>
-    </section>
-  )
-
-  return (
-    <details className="account">
-      <summary>{isNew ? 'Create account' : 'Log in'} <small>optional, saves your rooms</small></summary>
-    <form onSubmit={submit}>
-      {isNew && <label>Name<input name="name" required /></label>}
-      <label>Username<input name="username" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete={isNew ? 'new-password' : 'current-password'} required /></label>
-      {error && <p role="alert">{error}</p>}
-      <button className="chip is-on">{isNew ? 'Sign up' : 'Log in'}</button>
-      <button type="button" className="is-link" onClick={() => { setNew(!isNew); setError('') }}>{isNew ? 'I have an account' : 'Create an account'}</button>
-    </form>
-    </details>
   )
 }

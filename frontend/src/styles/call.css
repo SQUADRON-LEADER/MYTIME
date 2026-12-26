@@ -222,3 +222,21 @@
 .countdown-start { justify-content: space-between; }
 @keyframes slide { from { opacity: 0; translate: 16px 0; } }
 @media (max-width: 900px) { .tool[title='3D stage'] { display: none; } .panel { height: 460px; } }
+
+.lobby__side { justify-content: safe center; }
+.secret, .profile-form .secret { position: relative; display: grid; gap: 6px; }
+.secret input { padding-right: 76px !important; }
+.secret__show { position: absolute; right: 4px; top: 27px; min-width: 64px; min-height: 44px; font-size: 13px; text-decoration: underline; }
+.secret__note { font-size: 13px; color: var(--red-hi); }
+.strength { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.strength span { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.strength i { height: 4px; border-radius: 2px; background: var(--line-d); transition: background 0.3s; }
+.strength.is-1 i:nth-child(-n + 1), .strength.is-2 i:nth-child(-n + 2) { background: #ffc857; }
+.strength.is-3 i:nth-child(-n + 3), .strength.is-4 i { background: #5ec8a0; }
+.call label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.call label.check input { width: 20px; height: 20px; accent-color: var(--red); }
+.more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.more > :not(summary) { margin: 0 0 14px; }
+.more form { display: grid; gap: 12px; }
+.more .chip, .account form .chip { min-height: 44px; }
+.call .chip.is-danger { border-color: var(--red); color: var(--red-hi); }

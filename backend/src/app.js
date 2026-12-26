@@ -9,12 +9,17 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import { connectToSocket } from './controllers/socketManager.js';
 import userRoutes from './routes/users.routes.js';
+import { securityHeaders } from './middleware.js';
 const app = express();
 const server = createServer(app);
 const io = connectToSocket(server);
 app.set("port", (process.env.PORT || 8000));
 app.use(cors());
-app.use(express.json());
+app.disable('x-powered-by');
+// Render sits one proxy in front, so this makes req.ip the visitor's address.
+app.set('trust proxy', 1);
+app.use(securityHeaders);
+app.use(express.json({ limit: '10kb' }));
 
 
 // Logging middleware to debug routes
@@ -24,6 +29,10 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/v1/users",userRoutes);
+// Malformed or oversized bodies get a short answer, not a stack trace.
+app.use((err, req, res, next) => {
+    res.status(err.status || 500).json({ message: "Bad request" });
+});
 
 
 

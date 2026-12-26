@@ -5,7 +5,7 @@ const userScheme = new Schema(
         name: { type: String, required: true },
         username: { type: String, required: true, unique: true },
         password: { type: String, required: true },
-        token: { type: String }
+        sessions: [{ _id: false, hash: { type: String, index: true }, expires: Date }]
     }
 )
 

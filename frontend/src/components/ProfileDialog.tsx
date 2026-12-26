@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { register } from '../call/api'
+import PasswordField, { passwordProblem } from '../call/PasswordField'
 
 interface ProfileDialogProps {
   open: boolean
@@ -37,6 +38,8 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
 
     const form = event.currentTarget
     const fields = new FormData(form)
+    const problem = passwordProblem(String(fields.get('password') || ''), String(fields.get('username') || '').trim())
+    if (problem) { setError(problem); setBusy(false); return }
     try {
       const result = await register(
         String(fields.get('name') || '').trim(),
@@ -77,10 +80,7 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
             Username
             <input name="username" autoComplete="username" autoCapitalize="none" minLength={3} maxLength={32} required />
           </label>
-          <label>
-            Password
-            <input name="password" type="password" autoComplete="new-password" minLength={8} required />
-          </label>
+          <PasswordField label="Password" name="password" autoComplete="new-password" meter />
           {error && <p className="profile-form__message is-error" role="alert">{error}</p>}
           {success && <p className="profile-form__message is-success" role="status">{success}</p>}
           <button className="btn profile-form__submit" type="submit" disabled={busy}>
