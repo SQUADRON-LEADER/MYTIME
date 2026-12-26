@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import Activities, { Wheel } from './Activities'
+import { animate } from './animate'
 import Board from './Board'
 import Dice from './Dice'
 import { snapshot } from './snapshot'
@@ -21,16 +23,17 @@ const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name] + (slash ? 'M4 4l16 16' : '')} /></svg>
 
 interface TileProps {
+  id: string
   stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean
   pinned: boolean; onPin: () => void; reactions: Reaction[]; fx?: string; turn: number
 }
 
-function Video({ stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn }: TileProps) {
+function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn }: TileProps) {
   const video = useRef<HTMLVideoElement>(null)
   const level = useLevel(stream)
   useEffect(() => { video.current!.srcObject = stream }, [stream])
   return (
-    <figure ref={level} className={`tile fx-${fx} ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''}`} style={{ '--turn': turn } as CSSProperties} {...useTilt()}>
+    <figure ref={level} className={`tile fx-${fx} ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''}`} style={{ '--turn': turn, viewTransitionName: `tile-${id}` } as CSSProperties} {...useTilt()}>
       <video ref={video} autoPlay playsInline muted={mine} />
       {off && <b className="tile__initial" aria-hidden="true">{label[0].toUpperCase()}</b>}
       <figcaption>
@@ -69,9 +72,10 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [fx, setFx] = useState('none')
   const [stage, setStage] = useState(false)
   const [board, setBoard] = useState(false)
+  const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && !off.audio, cam: sharingNow || (has('video') && !off.video) }
-  const { strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -115,7 +119,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) send(text.trim(), name); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
   const tile = (id: string) => ({
-    pinned: pin === id, onPin: () => setPinned(pin === id ? '' : id), reactions: reactions.filter((r) => r.from === id),
+    id, pinned: pin === id, onPin: () => animate(() => setPinned(pin === id ? '' : id)), reactions: reactions.filter((r) => r.from === id),
   })
 
   return (
@@ -123,12 +127,17 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
       <div className="room__main">
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
         <div className="room__tools">
-          <button className="chip stage-toggle" aria-pressed={stage} onClick={() => setStage(!stage)}>3D stage</button>
-          <button className="chip" aria-pressed={board} onClick={() => setBoard(!board)}>Whiteboard</button>
+          <button className="chip stage-toggle" aria-pressed={stage} onClick={() => animate(() => setStage(!stage))}>3D stage</button>
+          <button className="chip" aria-pressed={board} onClick={() => animate(() => setBoard(!board))}>Whiteboard</button>
           <button className="chip" onClick={rollDice}>Roll dice</button>
+          <button className="chip" onClick={pick}>Pick someone</button>
+          <button className="chip" aria-pressed={pollForm || !!activity.poll} disabled={!!activity.poll} onClick={() => setPollForm(!pollForm)}>Poll</button>
+          <button className="chip" aria-pressed={!!activity.game} onClick={() => act({ type: activity.game ? 'game-end' : 'game-start' })}>Tic-tac-toe</button>
           <button className="chip" onClick={() => setFx(FILTERS[(FILTERS.indexOf(fx) + 1) % FILTERS.length])}>Filter: {fx}</button>
           <button className="chip" onClick={snap}>Snapshot</button>
         </div>
+        <Activities activity={activity} act={act} nameOf={nameOf} pollForm={pollForm} closeForm={() => setPollForm(false)} />
+        {picked && <Wheel key={picked.key} names={[name, ...peers.map((p) => nameOf(p.id))]} winner={nameOf(picked.id)} />}
         {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
         <div ref={grid} className={`room__grid ${pin ? 'has-pin' : ''} ${board ? 'is-strip' : stage && !pin ? 'is-stage' : ''}`}>

@@ -174,3 +174,32 @@
 @keyframes tumble { from { transform: translateY(-220px) rotateX(calc(var(--x) - 720deg)) rotateY(calc(var(--y) - 540deg)) rotateZ(180deg); } }
 @keyframes burst { to { opacity: 0; transform: translate3d(calc(cos(var(--i) * 15deg) * 170px), calc(sin(var(--i) * 15deg) * 130px + 60px), calc(sin(var(--i) * 47deg) * 200px)) rotate3d(1, 1, 0, 720deg); } }
 @media (max-width: 900px) { .stage-toggle { display: none; } .room__grid.is-stage { display: grid; } .is-stage .tile { transform: none; aspect-ratio: auto; } .board { flex: none; height: 360px; } }
+
+.activities { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; max-height: 340px; overflow-y: auto; }
+.activity { display: grid; gap: 8px; width: 260px; padding: 14px; background: var(--deep); border: 1px solid var(--line-d); border-radius: 16px; animation: flip 0.6s var(--out); }
+.activity h2 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.activity input { padding: 9px 12px; }
+.activity .chip { min-height: 44px; }
+.vote { position: relative; display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; padding: 0 12px; overflow: hidden; border: 1px solid var(--line-d); border-radius: 10px; text-align: left; }
+.vote i { position: absolute; inset: 0; background: rgba(227, 67, 47, 0.45); transform-origin: left; transition: scale 0.6s var(--out); }
+.vote span, .vote b { position: relative; overflow-wrap: anywhere; }
+.vote[aria-pressed='true'] { border-color: var(--paper); }
+.board3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; perspective: 600px; }
+.board3 button { aspect-ratio: 1; border-radius: 10px; background: var(--ink); border: 1px solid var(--line-d); font-family: var(--display); font-size: 28px; font-weight: 800; }
+.board3 button.is-set { animation: turnover 0.5s var(--out); }
+.board3 button.is-win { background: var(--red); color: var(--ink); }
+.countdown time { display: flex; justify-content: center; perspective: 300px; font-family: var(--display); font-size: 48px; font-weight: 800; line-height: 1.1; }
+.countdown time span { display: inline-block; animation: turnover 0.4s var(--out); }
+.countdown__bar { height: 6px; border-radius: 3px; background: var(--red); transform-origin: left; transition: scale 0.25s linear; }
+.countdown.is-done { border-color: var(--red-hi); animation: shake 0.5s 3; }
+.countdown-start { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--mute-d); }
+.countdown-start .chip { min-height: 44px; }
+.wheel { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 48px; background: rgba(7, 4, 4, 0.8); perspective: 900px; pointer-events: none; animation: fade 0.3s; }
+.wheel__ring { position: relative; width: 150px; height: 90px; transform-style: preserve-3d; transform: translateZ(-220px) rotateY(var(--to)); animation: spin 2.8s cubic-bezier(0.15, 0.7, 0.1, 1); }
+.wheel__ring span { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; overflow: hidden; background: var(--paper); color: var(--ink); border-radius: 14px; font-weight: 600; backface-visibility: hidden; }
+.wheel p { padding: 10px 22px; border-radius: 999px; background: var(--red); color: var(--ink); font-weight: 600; animation: up 0.4s var(--out) 2.8s backwards; }
+@keyframes turnover { from { transform: rotateX(-90deg); opacity: 0; } }
+@keyframes shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes spin { from { transform: translateZ(-220px) rotateY(0deg); } }
+@media (max-width: 900px) { .activities { max-height: none; } .activity { width: 100%; } }

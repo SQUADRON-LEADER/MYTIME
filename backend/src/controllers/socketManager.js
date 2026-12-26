@@ -1,4 +1,5 @@
 import { Server } from "socket.io"
+import { forget, newActivity, runActivity, view } from "./activities.js"
 
 const MAX_PEERS = 12
 const MAX_HISTORY = 200
@@ -20,6 +21,8 @@ export const connectToSocket = (server) => {
             if (!room) return
             room.peers.delete(socket.id)
             for (const id of room.peers) io.to(id).emit("user-left", socket.id)
+            forget(room.activity, socket.id)
+            for (const id of room.peers) io.to(id).emit("activity", view(room.activity))
             if (room.peers.size === 0) rooms.delete(socket.data.room) // drops chat history too
             socket.data.room = undefined
         }
@@ -28,13 +31,14 @@ export const connectToSocket = (server) => {
             if (typeof code !== "string" || !code || code.length > 200) return
             leave()
 
-            const room = rooms.get(code) ?? { peers: new Set(), messages: [], strokes: [] }
+            const room = rooms.get(code) ?? { peers: new Set(), messages: [], strokes: [], activity: newActivity() }
             if (room.peers.size >= MAX_PEERS) return socket.emit("room-full")
             rooms.set(code, room)
             room.peers.add(socket.id)
             socket.data.room = code
 
             for (const id of room.peers) io.to(id).emit("user-joined", socket.id, [...room.peers])
+            socket.emit("activity", view(room.activity))
             for (const stroke of room.strokes) socket.emit("draw", stroke)
             for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
         })
@@ -92,6 +96,20 @@ export const connectToSocket = (server) => {
             if (!room) return
             room.strokes = []
             for (const id of room.peers) io.to(id).emit("draw-clear")
+        })
+
+        socket.on("activity", (action) => {
+            const room = rooms.get(socket.data.room)
+            if (!room || !runActivity(room.activity, socket.id, action)) return
+            for (const id of room.peers) io.to(id).emit("activity", view(room.activity))
+        })
+
+        socket.on("pick", () => {
+            const room = rooms.get(socket.data.room)
+            if (!room) return
+            const all = [...room.peers]
+            const picked = all[Math.floor(Math.random() * all.length)]
+            for (const id of all) io.to(id).emit("picked", picked)
         })
 
         socket.on("disconnect", leave)

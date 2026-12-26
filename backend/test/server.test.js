@@ -91,6 +91,40 @@ test('dice: everyone gets the same value from 1 to 6', async () => {
     assert.ok(Number.isInteger(got[0]) && got[0] >= 1 && got[0] <= 6)
 })
 
+test('activities: poll, game turns, timer, pick and cleanup', async () => {
+    const a = await client(), b = await client(), c = await client()
+    let state, picked
+    a.on('activity', (s) => { state = s }); a.on('picked', (id) => { picked = id })
+    for (const s of [a, b, c]) { s.emit('join-call', 'act'); await wait(50) }
+    const send = async (s, type, data) => { s.emit('activity', { type, ...data }); await wait(60) }
+
+    await send(a, 'poll-start', { question: 'Lunch?', options: ['Dosa', '', 'Idli'] })
+    await send(b, 'poll-vote', { option: 1 })
+    await send(b, 'poll-vote', { option: 9 })
+    await send(a, 'constructor')
+    assert.deepEqual(state.poll, { question: 'Lunch?', options: ['Dosa', 'Idli'], votes: { [b.id]: 1 } })
+
+    await send(a, 'game-start')
+    await send(a, 'game-move', { cell: 0 })
+    await send(a, 'game-move', { cell: 1 }) // not a's turn
+    await send(b, 'game-move', { cell: 0 }) // taken
+    await send(b, 'game-move', { cell: 4 })
+    await send(c, 'game-move', { cell: 2 }) // a watcher cannot play
+    assert.deepEqual(state.game.cells, ['X', '', '', '', 'O', '', '', '', ''])
+
+    await send(a, 'timer-start', { seconds: 99999 })
+    assert.equal(state.timer, null)
+    await send(a, 'timer-start', { seconds: 60 })
+    assert.ok(state.timer.left > 58000 && state.timer.left <= 60000)
+
+    a.emit('pick'); await wait(100)
+    assert.ok([a.id, b.id, c.id].includes(picked))
+
+    b.close(); await wait(150)
+    assert.deepEqual(state.poll.votes, {})
+    assert.deepEqual(state.game.players, [])
+})
+
 test('account routes fail closed without a database', async () => {
     const res = await fetch(`${URL}/api/v1/users/login`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
