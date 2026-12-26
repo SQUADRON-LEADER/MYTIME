@@ -1,17 +1,23 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ApiError, changePassword, clearHistory, deleteAccount, getHistory, getMe, login, logout, logoutAll, register, session, type Me, type Meeting } from './api'
+import { ApiError, changePassword, clearHistory, deleteAccount, getHistory, getMe, login, logout, logoutAll, newRecoveryCode, register, resetPassword, session, type Me, type Meeting } from './api'
 import PasswordField, { passwordProblem } from './PasswordField'
+import RecoveryCode from './RecoveryCode'
 
 interface Props { token: string; onToken: (token: string, remember?: boolean) => void; onPick: (code: string) => void }
 
 export default function Account(props: Props) {
   const [notice, setNotice] = useState('')
-  return props.token
-    ? <Signed {...props} notice={notice} setNotice={setNotice} />
-    : <SignIn {...props} notice={notice} setNotice={setNotice} />
+  const [code, setCode] = useState('')
+  const shared = { ...props, notice, setNotice, setCode }
+  return (
+    <>
+      {code && <RecoveryCode code={code} onDone={() => setCode('')} />}
+      {props.token ? <Signed {...shared} /> : <SignIn {...shared} />}
+    </>
+  )
 }
 
-type Note = { notice: string; setNotice: (n: string) => void }
+type Note = { notice: string; setNotice: (n: string) => void; setCode: (c: string) => void }
 
 // Runs one request at a time and keeps the error for the form that asked.
 function useRequest() {
@@ -30,42 +36,54 @@ const fields = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
 }
 
-function SignIn({ onToken, notice, setNotice }: Props & Note) {
-  const [isNew, setNew] = useState(false)
+function SignIn({ onToken, notice, setNotice, setCode }: Props & Note) {
+  const [mode, setMode] = useState<'in' | 'new' | 'forgot'>('in')
+  const isNew = mode === 'new', forgot = mode === 'forgot'
+  const go = (next: typeof mode) => { setMode(next); setError(''); setNotice('') }
   const { busy, error, setError, run } = useRequest()
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     const f = fields(e)
     setNotice('')
-    if (isNew) {
+    if (isNew || forgot) {
       const problem = passwordProblem(f.password, f.username) || (f.password === f.confirm ? '' : 'The passwords do not match')
       if (problem) return setError(problem)
     }
     void run(async () => {
-      if (isNew) await register(f.name, f.username, f.password)
-      onToken((await login(f.username, f.password, f.remember === 'on')).token, f.remember === 'on')
+      if (forgot) {
+        setCode((await resetPassword(f.username, f.recoveryCode, f.password)).recoveryCode)
+        setMode('in')
+        setNotice('Password reset. Log in with your new password.')
+        return
+      }
+      if (isNew) setCode((await register(f.name, f.username, f.password)).recoveryCode ?? '')
+      const res = await login(f.username, f.password, f.remember === 'on')
+      if (res.breached) setNotice('This password appeared in a data breach. Change it now under Security.')
+      onToken(res.token, f.remember === 'on')
     })
   }
 
   return (
     <details className="account" open={notice ? true : undefined}>
-      <summary>{isNew ? 'Create account' : 'Log in'} <small>optional, saves your rooms</small></summary>
-      <form onSubmit={submit} key={isNew ? 'new' : 'old'}>
+      <summary>{isNew ? 'Create account' : forgot ? 'Reset password' : 'Log in'} <small>optional, saves your rooms</small></summary>
+      <form onSubmit={submit} key={mode}>
         {notice && <p role="status">{notice}</p>}
         {isNew && <label>Name<input name="name" autoComplete="name" maxLength={80} required /></label>}
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={isNew ? 3 : 1} maxLength={isNew ? 32 : 200} required /></label>
-        <PasswordField label="Password" name="password" autoComplete={isNew ? 'new-password' : 'current-password'} meter={isNew} />
-        {isNew && <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" />}
-        <label className="check"><input type="checkbox" name="remember" />Keep me signed in for 30 days</label>
+        {forgot && <label>Recovery code<input name="recoveryCode" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={100} required /></label>}
+        <PasswordField label={forgot ? 'New password' : 'Password'} name="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} meter={mode !== 'in'} />
+        {mode !== 'in' && <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" />}
+        {!forgot && <label className="check"><input type="checkbox" name="remember" />Keep me signed in for 30 days</label>}
         {error && <p role="alert">{error}</p>}
-        <button className="chip is-on" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Sign up' : 'Log in'}</button>
-        <button type="button" className="is-link" onClick={() => { setNew(!isNew); setError(''); setNotice('') }}>{isNew ? 'I have an account' : 'Create an account'}</button>
+        <button className="chip is-on" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Sign up' : forgot ? 'Reset password' : 'Log in'}</button>
+        <button type="button" className="is-link" onClick={() => go(mode === 'in' ? 'new' : 'in')}>{isNew ? 'I have an account' : forgot ? 'Back to log in' : 'Create an account'}</button>
+        {mode === 'in' && <button type="button" className="is-link" onClick={() => go('forgot')}>Forgot password?</button>}
       </form>
     </details>
   )
 }
 
-function Signed({ token, onToken, onPick, notice, setNotice }: Props & Note) {
+function Signed({ token, onToken, onPick, notice, setNotice, setCode }: Props & Note) {
   const [me, setMe] = useState<Me | null>(null)
   const [meetings, setMeetings] = useState<Meeting[]>([])
   const { busy, error, run } = useRequest()
@@ -119,10 +137,14 @@ function Signed({ token, onToken, onPick, notice, setNotice }: Props & Note) {
       <details className="more">
         <summary>Security</summary>
         {me && <p className="hint">Signed in on {me.sessions} {me.sessions === 1 ? 'device' : 'devices'}.</p>}
-        <form key={round} onSubmit={change}>
+        <form key={`pass-${round}`} onSubmit={change}>
           <PasswordField label="Current password" name="password" autoComplete="current-password" />
           <PasswordField label="New password" name="newPassword" autoComplete="new-password" meter />
           <button className="chip" disabled={busy}>Change password</button>
+        </form>
+        <form key={`code-${round}`} onSubmit={(e) => { const f = fields(e); void run(async () => { setCode((await newRecoveryCode(token, f.password)).recoveryCode); setRound((r) => r + 1) }) }}>
+          <PasswordField label="Password for a new recovery code" name="password" autoComplete="current-password" />
+          <button className="chip" disabled={busy}>Get new recovery code</button>
         </form>
         <button type="button" className="chip" disabled={busy} onClick={() => void run(async () => { await logoutAll(token); leave('Signed out on every device.') })}>Sign out everywhere</button>
         <form onSubmit={remove}>

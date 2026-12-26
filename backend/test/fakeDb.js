@@ -1,4 +1,5 @@
 // An in-memory stand-in for the two Mongoose models, so account routes can run without MongoDB.
+import { mock } from 'node:test'
 import mongoose from 'mongoose'
 import { User } from '../src/models/user.model.js'
 import { Meeting } from '../src/models/meeting.model.js'
@@ -14,12 +15,10 @@ export function fakeDb() {
         q.loose = () => users.find((u) => u.username.toLowerCase() === filter.username.toLowerCase()) ?? null
         return q
     }
-    User.create = async (data) => {
-        const user = new User(data)
-        user.save = async () => user
-        users.push(user)
-        return user
-    }
+    mock.method(User.prototype, 'save', async function () {
+        if (!users.includes(this)) users.push(this)
+        return this
+    })
     User.deleteOne = async ({ _id }) => { users.splice(users.findIndex((u) => u._id === _id), 1) }
     Meeting.find = ({ user_id }) => query(meetings.filter((m) => m.user_id === user_id))
     Meeting.create = async (data) => { meetings.push({ _id: String(meetings.length + 1), date: new Date(), ...data }) }

@@ -8,8 +8,8 @@ const FILTERS = ["none", "noir", "warm", "soft", "vivid"]
 const INKS = ["#f6ddd6", "#e3432f", "#ffc857", "#5ec8a0", "#6fa8ff"]
 const MAX_STROKES = 2000
 
-export const connectToSocket = (server) => {
-    const io = new Server(server, { cors: { origin: "*" } });
+export const connectToSocket = (server, origins) => {
+    const io = new Server(server, { cors: { origin: origins } });
 
     // Maps, not plain objects: a room called "constructor" must not hit Object.prototype.
     const rooms = new Map() // code -> { peers: Set<socketId>, messages: [], strokes: [] }

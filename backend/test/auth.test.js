@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import * as users from '../src/controllers/user.controller.js'
 import { User } from '../src/models/user.model.js'
 import { fakeDb } from './fakeDb.js'
@@ -10,6 +11,9 @@ const call = async (handler, { body, token, ip = '1.1.1.1' } = {}) => {
     return res
 }
 const PASS = 'corr3ct-horse'
+const LEAKED = 'Summer-2026!'
+// No network in tests: the breach service "knows" only LEAKED.
+globalThis.fetch = async () => ({ ok: true, text: async () => `${createHash('sha1').update(LEAKED).digest('hex').toUpperCase().slice(5)}:42` })
 
 test('query operators never reach the database', async (t) => {
     fakeDb()
@@ -60,4 +64,21 @@ test('deleting needs the password and removes history; guessing gets locked out'
     const guess = () => call(users.login, { body: { username: 'ravi', password: 'guess-123' }, ip: '3.3.3.3' })
     for (let i = 0; i < 5; i++) assert.equal((await guess()).code, 401)
     assert.equal((await guess()).code, 429)
+})
+
+test('breached passwords are refused; a recovery code resets a password once', async () => {
+    fakeDb()
+    const ip = '4.4.4.4'
+    const sign = (password) => call(users.register, { body: { name: 'M', username: 'meera', password }, ip })
+    assert.equal((await sign(LEAKED)).code, 400)
+    const { recoveryCode } = (await sign(PASS)).body
+    const old = (await call(users.login, { body: { username: 'meera', password: PASS }, ip })).body.token
+    const reset = (code, newPassword = 'n3w-battery-staple') => call(users.resetPassword, { body: { username: 'meera', recoveryCode: code, newPassword }, ip })
+    assert.equal((await reset('nope')).code, 401)
+    assert.equal((await reset(recoveryCode, LEAKED)).code, 400)
+    const done = await reset(recoveryCode.toUpperCase())
+    assert.equal(done.code, 200)
+    assert.notEqual(done.body.recoveryCode, recoveryCode)
+    assert.equal((await call(users.me, { token: old })).code, 401)
+    assert.equal((await reset(recoveryCode)).code, 401)
 })

@@ -10,11 +10,13 @@ import cors from 'cors';
 import { connectToSocket } from './controllers/socketManager.js';
 import userRoutes from './routes/users.routes.js';
 import { securityHeaders } from './middleware.js';
+// Browsers on other sites may not call the API. Set ALLOWED_ORIGINS (comma separated) for another domain.
+const origins = (process.env.ALLOWED_ORIGINS || 'https://mytime-virid.vercel.app').split(',').map((o) => o.trim());
 const app = express();
 const server = createServer(app);
-const io = connectToSocket(server);
+const io = connectToSocket(server, origins);
 app.set("port", (process.env.PORT || 8000));
-app.use(cors());
+app.use(cors({ origin: origins }));
 app.disable('x-powered-by');
 // Render sits one proxy in front, so this makes req.ip the visitor's address.
 app.set('trust proxy', 1);

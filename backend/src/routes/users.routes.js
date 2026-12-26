@@ -5,6 +5,8 @@ const router = Router();
 
 router.post("/login", users.login);
 router.post("/register", users.register);
+router.post("/reset_password", users.resetPassword);
+router.post("/recovery_code", users.newRecoveryCode);
 router.get("/me", users.me);
 router.post("/logout", users.logout);
 router.post("/logout_all", users.logoutAll);

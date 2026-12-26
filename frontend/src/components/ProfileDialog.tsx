@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { register } from '../call/api'
+import RecoveryCode from '../call/RecoveryCode'
 import PasswordField, { passwordProblem } from '../call/PasswordField'
 
 interface ProfileDialogProps {
@@ -11,6 +12,7 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [code, setCode] = useState('')
 
   useEffect(() => {
     if (!open) return
@@ -49,6 +51,7 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
       setSuccess(result.guestMode
         ? 'Profile created in guest mode. It will not be saved until the database is available.'
         : result.message || 'Your profile is ready.')
+      setCode(result.recoveryCode ?? '')
       form.reset()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not create your profile. Please try again.')
@@ -71,6 +74,7 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
           <button className="profile-dialog__close" type="button" onClick={onClose}>Close</button>
         </div>
         <p className="profile-dialog__intro">Set up an account to keep your conversations close.</p>
+        {code && <RecoveryCode code={code} onDone={() => setCode('')} />}
         <form className="profile-form" onSubmit={submit}>
           <label>
             Name

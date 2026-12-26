@@ -33,6 +33,34 @@ export function passwordProblem(password, username) {
     return ""
 }
 
+const sha = (algorithm, text) => crypto.createHash(algorithm).update(text).digest("hex")
+
+// Have I Been Pwned: only the first 5 characters of the SHA-1 leave the server, never the password.
+async function breached(password) {
+    const hash = sha("sha1", password).toUpperCase()
+    try {
+        const res = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, { headers: { "Add-Padding": "true" }, signal: AbortSignal.timeout(2000) })
+        if (!res.ok) return false
+        return (await res.text()).split("\n").some((line) => {
+            const [suffix, count] = line.trim().split(":")
+            return suffix === hash.slice(5) && Number(count) > 0 // padding rows have count 0
+        })
+    } catch {
+        return false // the service being down must not stop sign-ups
+    }
+}
+
+const newPasswordProblem = async (password, username) =>
+    passwordProblem(password, username) || (await breached(password) ? "This password appeared in a data breach. Choose another." : "")
+
+// Shown to the user once. 128 random bits, so a plain hash is enough to store it.
+function setRecoveryCode(user) {
+    const code = crypto.randomBytes(16).toString("hex").match(/.{8}/g).join("-")
+    user.recovery = sha("sha256", code)
+    return code
+}
+const readCode = (text) => text.trim().toLowerCase()
+
 // Every account route needs the database. Fail closed when it is down.
 const withDb = (handler) => async (req, res) => {
     if (mongoose.connection.readyState !== 1) {
@@ -48,7 +76,7 @@ const withDb = (handler) => async (req, res) => {
 }
 
 // Only a hash of each session token is stored: a leaked database cannot be used to sign in.
-const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex")
+const hashToken = (token) => sha("sha256", token)
 
 async function startSession(user, remember) {
     const token = crypto.randomBytes(32).toString("base64url")
@@ -90,24 +118,27 @@ const login = withDb(async (req, res) => {
 
     const user = await User.findOne({ username }).maxTimeMS(3000);
     if (!await passwordOk(req, res, user, username, password)) return
-    res.json({ token: await startSession(user, remember === true) })
+    const token = await startSession(user, remember === true)
+    res.json({ token, breached: await breached(password) })
 })
 
 const register = withDb(async (req, res) => {
     const { name, username, password } = req.body ?? {};
     if (!isText(name, username, password)) return fail(res, httpStatus.BAD_REQUEST, "Please provide all required fields")
     if (!/^[\w.-]{3,32}$/.test(username)) return fail(res, httpStatus.BAD_REQUEST, "Username: 3 to 32 letters, numbers, dots, dashes or underscores")
-    const problem = passwordProblem(password, username)
-    if (problem) return fail(res, httpStatus.BAD_REQUEST, problem)
     if (signups.blocked(req.ip)) return tooMany(res)
+    const problem = await newPasswordProblem(password, username)
+    if (problem) return fail(res, httpStatus.BAD_REQUEST, problem)
     signups.add(req.ip)
 
     // Case-insensitive, so "Priya" cannot be registered next to "priya".
     const taken = await User.findOne({ username }).collation({ locale: "en", strength: 2 }).maxTimeMS(3000)
     if (taken) return fail(res, httpStatus.CONFLICT, "User already exists")
 
-    await User.create({ name: name.trim().slice(0, 80), username, password: await bcrypt.hash(password, ROUNDS) });
-    fail(res, httpStatus.CREATED, "User Registered")
+    const user = new User({ name: name.trim().slice(0, 80), username, password: await bcrypt.hash(password, ROUNDS) })
+    const recoveryCode = setRecoveryCode(user)
+    await user.save()
+    res.status(httpStatus.CREATED).json({ message: "User Registered", recoveryCode })
 })
 
 const me = withUser(async (req, res, user) => {
@@ -129,13 +160,47 @@ const logoutAll = withUser(async (req, res, user) => {
 const changePassword = withUser(async (req, res, user) => {
     const { password, newPassword, remember } = req.body ?? {};
     if (!isText(password, newPassword)) return fail(res, httpStatus.BAD_REQUEST, "Please provide both passwords")
-    const problem = passwordProblem(newPassword, user.username)
+    const problem = await newPasswordProblem(newPassword, user.username)
     if (problem) return fail(res, httpStatus.BAD_REQUEST, problem)
     if (!await passwordOk(req, res, user, user.username, password)) return
 
     user.password = await bcrypt.hash(newPassword, ROUNDS)
     user.sessions = [] // every other device has to sign in again
     res.json({ token: await startSession(user, remember === true) })
+})
+
+// Forgotten password: the recovery code stands in for it, once.
+const resetPassword = withDb(async (req, res) => {
+    const { username, recoveryCode, newPassword } = req.body ?? {};
+    if (!isText(username, recoveryCode, newPassword)) return fail(res, httpStatus.BAD_REQUEST, "Please fill in every field")
+    const key = `${req.ip} ${username.toLowerCase()}`
+    if (failures.blocked(key) || attempts.blocked(req.ip)) return tooMany(res)
+    attempts.add(req.ip)
+
+    const user = await User.findOne({ username }).maxTimeMS(3000)
+    if (!user?.recovery || user.recovery !== sha("sha256", readCode(recoveryCode))) {
+        failures.add(key)
+        return fail(res, httpStatus.UNAUTHORIZED, "Invalid username or recovery code")
+    }
+    const problem = await newPasswordProblem(newPassword, user.username)
+    if (problem) return fail(res, httpStatus.BAD_REQUEST, problem)
+
+    user.password = await bcrypt.hash(newPassword, ROUNDS)
+    user.sessions = [] // whoever was signed in is signed out
+    const next = setRecoveryCode(user)
+    await user.save()
+    failures.clear(key)
+    res.json({ recoveryCode: next })
+})
+
+const newRecoveryCode = withUser(async (req, res, user) => {
+    const { password } = req.body ?? {};
+    if (!isText(password)) return fail(res, httpStatus.BAD_REQUEST, "Enter your password")
+    if (!await passwordOk(req, res, user, user.username, password)) return
+
+    const recoveryCode = setRecoveryCode(user)
+    await user.save()
+    res.json({ recoveryCode })
 })
 
 const deleteAccount = withUser(async (req, res, user) => {
@@ -165,4 +230,4 @@ const clearHistory = withUser(async (req, res, user) => {
     fail(res, httpStatus.OK, "History cleared")
 })
 
-export { login, register, me, logout, logoutAll, changePassword, deleteAccount, getUserHistory, addToHistory, clearHistory }
+export { login, register, me, logout, logoutAll, changePassword, deleteAccount, resetPassword, newRecoveryCode, getUserHistory, addToHistory, clearHistory }

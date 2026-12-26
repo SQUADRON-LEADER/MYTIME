@@ -2,7 +2,7 @@
 export const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 export interface Meeting { _id: string; meetingCode: string; date: string }
-export interface RegisterResponse { message?: string; guestMode?: boolean }
+export interface RegisterResponse { message?: string; guestMode?: boolean; recoveryCode?: string }
 export interface Me { name: string; username: string; sessions: number }
 
 export class ApiError extends Error {
@@ -23,7 +23,9 @@ async function request<T>(path: string, body?: object, token?: string): Promise<
 }
 
 export const register = (name: string, username: string, password: string) => request<RegisterResponse>('register', { name, username, password })
-export const login = (username: string, password: string, remember: boolean) => request<{ token: string }>('login', { username, password, remember })
+export const login = (username: string, password: string, remember: boolean) => request<{ token: string; breached?: boolean }>('login', { username, password, remember })
+export const resetPassword = (username: string, recoveryCode: string, newPassword: string) => request<{ recoveryCode: string }>('reset_password', { username, recoveryCode, newPassword })
+export const newRecoveryCode = (token: string, password: string) => request<{ recoveryCode: string }>('recovery_code', { password }, token)
 export const getMe = (token: string) => request<Me>('me', undefined, token)
 export const logout = (token: string) => request('logout', {}, token)
 export const logoutAll = (token: string) => request('logout_all', {}, token)
