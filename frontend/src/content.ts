@@ -18,7 +18,7 @@ export const nav = [
 export const loader = { from: 9, to: 1, caption: 'Call quality', line: 'Connecting your people' }
 export const hero = {
   titleTop: 'Make time', titleBottom: 'face to face',
-  body: 'A video call for work, family and friends. Start a room in seconds, bring everyone in with one link, and make distance feel smaller.',
+  body: 'A free video call for work, family and friends, right in your browser. Start a room in seconds, bring everyone in with one link, and make distance feel smaller.',
   scrollHint: 'Scroll to explore MyTime',
 }
 
