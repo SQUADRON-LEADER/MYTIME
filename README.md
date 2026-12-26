@@ -1,5 +1,7 @@
 # MyTime: free video calls in your browser
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-e3432f.svg)](LICENSE)
+
 **Live site: [mytime-iu.vercel.app](https://mytime-iu.vercel.app/)**
 
 MyTime is a free video calling app that runs entirely in the browser. There is nothing to download and no account is needed: open the site, start a room, send one link, and up to 12 people can talk face to face. Inside the call you get chat, screen sharing, a shared whiteboard, polls, a countdown timer, tic-tac-toe and more.
@@ -374,3 +376,13 @@ Vite embeds `VITE_*` values into the frontend bundle at build time; update the a
 - **Guest Calls**: Joining a room requires no account; when `MONGODB_URI` is unset, registration and login are unavailable rather than converted into guest accounts.
 - **Forgot password**: Use **Forgot password?** in the lobby with your recovery code. Accounts without a code can create one under **Security** while signed in. There is no email reset.
 - **Room Access**: Rooms have no account-based access control or host approval; anyone with the invite link can join while the room is active, so share links only with intended participants.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
