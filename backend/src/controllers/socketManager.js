@@ -2,13 +2,16 @@ import { Server } from "socket.io"
 
 const MAX_PEERS = 12
 const MAX_HISTORY = 200
-const REACTIONS = ["👍", "❤️", "😂", "👏", "🎉"]
+const REACTIONS = ["👍", "❤️", "😂", "👏", "🎉", "📸"]
+const FILTERS = ["none", "noir", "warm", "soft", "vivid"]
+const INKS = ["#f6ddd6", "#e3432f", "#ffc857", "#5ec8a0", "#6fa8ff"]
+const MAX_STROKES = 2000
 
 export const connectToSocket = (server) => {
     const io = new Server(server, { cors: { origin: "*" } });
 
     // Maps, not plain objects: a room called "constructor" must not hit Object.prototype.
-    const rooms = new Map() // code -> { peers: Set<socketId>, messages: [] }
+    const rooms = new Map() // code -> { peers: Set<socketId>, messages: [], strokes: [] }
 
     io.on("connection", (socket) => {
 
@@ -25,13 +28,14 @@ export const connectToSocket = (server) => {
             if (typeof code !== "string" || !code || code.length > 200) return
             leave()
 
-            const room = rooms.get(code) ?? { peers: new Set(), messages: [] }
+            const room = rooms.get(code) ?? { peers: new Set(), messages: [], strokes: [] }
             if (room.peers.size >= MAX_PEERS) return socket.emit("room-full")
             rooms.set(code, room)
             room.peers.add(socket.id)
             socket.data.room = code
 
             for (const id of room.peers) io.to(id).emit("user-joined", socket.id, [...room.peers])
+            for (const stroke of room.strokes) socket.emit("draw", stroke)
             for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
         })
 
@@ -58,7 +62,36 @@ export const connectToSocket = (server) => {
             if (typeof event.name === "string") out.name = event.name.slice(0, 60)
             for (const key of ["mic", "cam", "hand"]) if (typeof event[key] === "boolean") out[key] = event[key]
             if (REACTIONS.includes(event.reaction)) out.reaction = event.reaction
+            if (FILTERS.includes(event.fx)) out.fx = event.fx
             for (const id of room.peers) if (id !== socket.id) io.to(id).emit("peer-event", socket.id, out)
+        })
+
+        // The server rolls, so everyone sees the same number and nobody picks their own.
+        socket.on("roll-dice", () => {
+            const room = rooms.get(socket.data.room)
+            if (!room) return
+            const value = 1 + Math.floor(Math.random() * 6)
+            for (const id of room.peers) io.to(id).emit("dice", socket.id, value)
+        })
+
+        // Whiteboard: a stroke is an ink colour and flat x,y pairs from 0 to 1.
+        socket.on("draw", (stroke) => {
+            const room = rooms.get(socket.data.room)
+            const p = stroke?.points
+            if (!room || !INKS.includes(stroke?.color) || !Array.isArray(p)) return
+            if (p.length < 2 || p.length > 200 || p.length % 2 || !p.every((n) => typeof n === "number" && n >= 0 && n <= 1)) return
+
+            const clean = { color: stroke.color, points: p }
+            room.strokes.push(clean)
+            if (room.strokes.length > MAX_STROKES) room.strokes.shift()
+            for (const id of room.peers) if (id !== socket.id) io.to(id).emit("draw", clean)
+        })
+
+        socket.on("draw-clear", () => {
+            const room = rooms.get(socket.data.room)
+            if (!room) return
+            room.strokes = []
+            for (const id of room.peers) io.to(id).emit("draw-clear")
         })
 
         socket.on("disconnect", leave)
