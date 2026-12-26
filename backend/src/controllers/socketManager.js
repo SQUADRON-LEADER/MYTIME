@@ -2,6 +2,7 @@ import { Server } from "socket.io"
 
 const MAX_PEERS = 12
 const MAX_HISTORY = 200
+const REACTIONS = ["👍", "❤️", "😂", "👏", "🎉"]
 
 export const connectToSocket = (server) => {
     const io = new Server(server, { cors: { origin: "*" } });
@@ -46,6 +47,18 @@ export const connectToSocket = (server) => {
             room.messages.push(m)
             if (room.messages.length > MAX_HISTORY) room.messages.shift()
             for (const id of room.peers) io.to(id).emit("chat-message", m.data, m.sender, m.from)
+        })
+
+        // Name, mic/camera/hand state and reactions. Relayed only, never stored.
+        socket.on("peer-event", (event) => {
+            const room = rooms.get(socket.data.room)
+            if (!room || !event || typeof event !== "object") return
+
+            const out = {}
+            if (typeof event.name === "string") out.name = event.name.slice(0, 60)
+            for (const key of ["mic", "cam", "hand"]) if (typeof event[key] === "boolean") out[key] = event[key]
+            if (REACTIONS.includes(event.reaction)) out.reaction = event.reaction
+            for (const id of room.peers) if (id !== socket.id) io.to(id).emit("peer-event", socket.id, out)
         })
 
         socket.on("disconnect", leave)

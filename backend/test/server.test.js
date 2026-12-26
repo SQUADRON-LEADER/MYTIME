@@ -55,6 +55,16 @@ test('a room holds 12 people', async () => {
     assert.deepEqual(all.map((s) => s.full), [...Array(12).fill(false), true])
 })
 
+test('peer events are sanitised and stay in the room', async () => {
+    const a = await client(), b = await client(), c = await client()
+    const got = { a: [], b: [], c: [] }
+    for (const [k, s] of Object.entries({ a, b, c })) s.on('peer-event', (_, e) => got[k].push(e))
+    a.emit('join-call', 'ev'); b.emit('join-call', 'ev'); c.emit('join-call', 'other'); await wait(200)
+    a.emit('peer-event', { name: 'x'.repeat(99), mic: false, cam: 'no', reaction: '<img>', extra: 1 })
+    a.emit('peer-event', null); await wait(200)
+    assert.deepEqual(got, { a: [], b: [{ name: 'x'.repeat(60), mic: false }], c: [] })
+})
+
 test('account routes fail closed without a database', async () => {
     const res = await fetch(`${URL}/api/v1/users/login`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
