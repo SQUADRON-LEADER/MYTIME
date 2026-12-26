@@ -2,7 +2,7 @@
   "name": "mytime-backend",
   "version": "1.0.0",
   "description": "MyTime Video Calling Backend",
-  "license": "ISC",
+  "license": "MIT",
   "author": "aayush",
   "type": "module",
   "main": "index.js",
