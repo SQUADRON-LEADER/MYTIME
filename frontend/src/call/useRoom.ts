@@ -12,6 +12,12 @@ export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
 export const FILTERS = ['none', 'noir', 'warm', 'soft', 'vivid']
 export const INKS = ['#f6ddd6', '#e3432f', '#ffc857', '#5ec8a0', '#6fa8ff']
 export interface Stroke { color: string; points: number[] }
+export interface Activity {
+  poll: { question: string; options: string[]; votes: Record<string, number> } | null
+  timer: { total: number; end: number } | null
+  game: { cells: string[]; players: (string | null)[] } | null
+}
+export type Action = { type: string; [key: string]: unknown }
 export interface Roll { key: number; from: string; value: number }
 export interface Me { name: string; mic: boolean; cam: boolean; hand: boolean; fx: string }
 export interface Reaction { key: number; from: string; emoji: string }
@@ -23,6 +29,8 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const [reactions, setReactions] = useState<Reaction[]>([])
   const [strokes, setStrokes] = useState<Stroke[]>([])
   const [roll, setRoll] = useState<Roll | null>(null)
+  const [activity, setActivity] = useState<Activity>({ poll: null, timer: null, game: null })
+  const [picked, setPicked] = useState<{ key: number; id: string } | null>(null)
   const meRef = useRef(me)
   meRef.current = me
   const [peers, setPeers] = useState<Peer[]>([])
@@ -92,6 +100,19 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
     socket.on('draw', (stroke: Stroke) => setStrokes((s) => [...s, stroke]))
     socket.on('draw-clear', () => setStrokes([]))
 
+    const self = (id: string) => (id === socket.id ? 'me' : id)
+    socket.on('activity', ({ poll, timer, game }: { poll: Activity['poll']; timer: { total: number; left: number } | null; game: Activity['game'] }) => setActivity({
+      poll: poll && { ...poll, votes: Object.fromEntries(Object.entries(poll.votes).map(([id, v]) => [self(id), v])) },
+      timer: timer && { total: timer.total, end: Date.now() + timer.left },
+      game: game && { ...game, players: game.players.map((id) => id && self(id)) },
+    }))
+    socket.on('picked', (id: string) => {
+      const key = ++count
+      setPicked({ key, id: self(id) })
+      const t = window.setTimeout(() => { timers.delete(t); setPicked((p) => (p?.key === key ? null : p)) }, 4500)
+      timers.add(t)
+    })
+
     socket.on('connect', () => {
       setStrokes([]); dropAll(); setMessages([]); setStatus(''); socket.emit('join-call', code) })
     socket.on('connect_error', () => setStatus('Cannot reach the server. Retrying…'))
@@ -141,6 +162,9 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const draw = (stroke: Stroke) => { socketRef.current?.emit('draw', stroke); setStrokes((s) => [...s, stroke]) }
   const clearBoard = () => socketRef.current?.emit('draw-clear')
 
+  const act = (action: Action) => socketRef.current?.emit('activity', action)
+  const pick = () => socketRef.current?.emit('pick')
+
   const swapVideo = () => {
     for (const pc of pcs.current.values())
       for (const t of pc.getTransceivers())
@@ -162,5 +186,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
