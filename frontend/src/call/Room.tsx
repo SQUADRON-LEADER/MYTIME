@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type FormEvent } from 'react'
 import Activities, { Wheel } from './Activities'
 import { animate } from './animate'
 import Board from './Board'
@@ -18,6 +18,15 @@ const ICONS = {
   hand: 'M8 12V6a1.5 1.5 0 0 1 3 0v5V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4-2-7-7 1-2 3-1 5 1',
   chat: 'M4 5h16v11H9l-5 4z',
   pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
+  panel: 'M4 5h16v14H4zM15 5v14',
+  stage: 'M9 7h6v10H9zM3 5l4 2v10l-4 2zM21 5l-4 2v10l4 2z',
+  board: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+  filter: 'M9 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10M15 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10',
+  snap: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7',
+  dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01',
+  wheel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v9l6 6',
+  poll: 'M6 20v-7M12 20V5M18 20v-10',
+  grid: 'M9 4v16M15 4v16M4 9h16M4 15h16',
 }
 const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name] + (slash ? 'M4 4l16 16' : '')} /></svg>
@@ -53,6 +62,10 @@ function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, react
   )
 }
 
+function Tool({ icon, label, on, ...props }: { icon: keyof typeof ICONS; label: string; on?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className="tool" aria-pressed={on} {...props}><Icon name={icon} />{label}</button>
+}
+
 function Timer() {
   const [s, setS] = useState(0)
   useEffect(() => {
@@ -80,7 +93,9 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
   const [pinned, setPinned] = useState('')
-  const [chatOpen, setChatOpen] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [tab, setTab] = useState<'chat' | 'activities'>('chat')
+  const chatOpen = panelOpen && tab === 'chat'
   const [seen, setSeen] = useState(0)
   const list = useRef<HTMLUListElement>(null)
 
@@ -91,6 +106,10 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     list.current?.scrollTo({ top: list.current.scrollHeight })
   }, [messages, chatOpen])
   const unread = chatOpen ? 0 : Math.max(0, messages.length - seen)
+  const live = !!(activity.poll || activity.game || activity.timer)
+  const acts = useRef<HTMLDivElement>(null)
+  // Live cards sit at the top of the panel, so bring them into view when one appears.
+  useEffect(() => { acts.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [!!activity.poll, !!activity.game, !!activity.timer, pollForm])
   const pin = pinned === 'me' || peers.some((p) => p.id === pinned) ? pinned : ''
 
   const toggle = (kind: 'audio' | 'video') => {
@@ -123,20 +142,9 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   })
 
   return (
-    <div className={`room ${chatOpen ? '' : 'room--wide'}`}>
+    <div className={`room ${panelOpen ? '' : 'room--wide'}`}>
       <div className="room__main">
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
-        <div className="room__tools">
-          <button className="chip stage-toggle" aria-pressed={stage} onClick={() => animate(() => setStage(!stage))}>3D stage</button>
-          <button className="chip" aria-pressed={board} onClick={() => animate(() => setBoard(!board))}>Whiteboard</button>
-          <button className="chip" onClick={rollDice}>Roll dice</button>
-          <button className="chip" onClick={pick}>Pick someone</button>
-          <button className="chip" aria-pressed={pollForm || !!activity.poll} disabled={!!activity.poll} onClick={() => setPollForm(!pollForm)}>Poll</button>
-          <button className="chip" aria-pressed={!!activity.game} onClick={() => act({ type: activity.game ? 'game-end' : 'game-start' })}>Tic-tac-toe</button>
-          <button className="chip" onClick={() => setFx(FILTERS[(FILTERS.indexOf(fx) + 1) % FILTERS.length])}>Filter: {fx}</button>
-          <button className="chip" onClick={snap}>Snapshot</button>
-        </div>
-        <Activities activity={activity} act={act} nameOf={nameOf} pollForm={pollForm} closeForm={() => setPollForm(false)} />
         {picked && <Wheel key={picked.key} names={[name, ...peers.map((p) => nameOf(p.id))]} winner={nameOf(picked.id)} />}
         {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
@@ -163,14 +171,32 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
             <button onClick={toggleShare} className={sharing ? 'is-on' : ''}><Icon name="screen" /><span>{sharing ? 'Stop sharing' : 'Share screen'}</span></button>
             <button className="is-icon" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label="Reactions" title="Reactions"><Icon name="smile" /></button>
             <button className={`is-icon ${hand ? 'is-off' : ''}`} onClick={() => setHand(!hand)} aria-pressed={hand} aria-label="Raise hand" title="Raise hand (H)"><Icon name="hand" /></button>
-            <button className="is-icon" onClick={() => setChatOpen(!chatOpen)} aria-expanded={chatOpen} aria-label={unread ? `Chat, ${unread} unread` : 'Chat'} title="Chat"><Icon name="chat" />{unread > 0 && <em key={unread}>{unread}</em>}</button>
+            <button className="is-icon" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen} aria-label={unread ? `Side panel, ${unread} unread` : 'Side panel'} title="Side panel"><Icon name="panel" />{!panelOpen && unread > 0 && <em key={unread}>{unread}</em>}</button>
             <button className="is-icon" onClick={copy} aria-label={copied ? 'Link copied' : 'Copy link'} title={copied ? 'Link copied' : 'Copy link'}><Icon name="link" /></button>
             <button className="is-leave" onClick={onLeave}><Icon name="leave" /><span>Leave</span></button>
           </div>
         </div>
       </div>
-      <aside className="chat" aria-label="Chat" hidden={!chatOpen}>
-        <h2>Chat</h2>
+      <aside className="panel" aria-label="Chat and activities" hidden={!panelOpen}>
+        <div className="tabs">
+          <button aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}><Icon name="chat" />Chat{unread > 0 && <em key={unread}>{unread}</em>}</button>
+          <button aria-pressed={tab === 'activities'} onClick={() => setTab('activities')}><Icon name="grid" />Activities{live && <i role="img" aria-label="Something is running" />}</button>
+          <span className="tabs__slider" style={{ translate: tab === 'chat' ? '0' : '100%' }} />
+        </div>
+        <div ref={acts} className="panel__body acts" hidden={tab !== 'activities'}>
+          <div className="tools">
+            <Tool icon="board" label="Whiteboard" on={board} onClick={() => animate(() => setBoard(!board))} />
+            <Tool icon="stage" label="3D stage" title="3D stage" on={stage} onClick={() => animate(() => setStage(!stage))} />
+            <Tool icon="filter" label={`Filter: ${fx}`} onClick={() => setFx(FILTERS[(FILTERS.indexOf(fx) + 1) % FILTERS.length])} />
+            <Tool icon="snap" label="Snapshot" onClick={snap} />
+            <Tool icon="dice" label="Roll dice" onClick={rollDice} />
+            <Tool icon="wheel" label="Pick someone" onClick={pick} />
+            <Tool icon="poll" label="Poll" on={pollForm || !!activity.poll} disabled={!!activity.poll} onClick={() => setPollForm(!pollForm)} />
+            <Tool icon="grid" label="Tic-tac-toe" on={!!activity.game} onClick={() => act({ type: activity.game ? 'game-end' : 'game-start' })} />
+          </div>
+          <Activities activity={activity} act={act} nameOf={nameOf} pollForm={pollForm} closeForm={() => setPollForm(false)} />
+        </div>
+        <div className="panel__body chat" hidden={tab !== 'chat'}>
         <ul aria-live="polite" ref={list}>
           {!messages.length && <li className="chat__empty">No messages yet. Say hello.</li>}
           {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}</b><p>{m.data}</p></li>)}
@@ -179,6 +205,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Message" aria-label="Message" />
           <button>Send</button>
         </form>
+        </div>
       </aside>
     </div>
   )
