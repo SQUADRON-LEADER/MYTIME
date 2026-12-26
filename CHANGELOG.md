@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12
+- Reorganised documentation into separate guides.
 - MIT license and community files.
 - README with screenshots.
 - Search engine metadata, sitemap and robots.txt.
