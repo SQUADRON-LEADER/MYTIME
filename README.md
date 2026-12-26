@@ -82,21 +82,15 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 | Password management | Change password, or reset it with a one-time recovery code |
 | Data control | Clear history or delete the account |
 
-## Using MyTime
+## Usage
 
-1. **Start a room**: Choose **Start a call** from the landing page. The lobby creates an eight-character room code when no code is present in the URL.
-2. **Join an existing room**: Open an invite URL ending in `#/call/<room-code>`, or enter the room code in the lobby.
-3. **Choose your display name**: Enter the name other participants should see before joining. Names are limited to 60 characters.
-4. **Allow browser media access**: The browser requests camera and microphone permission when you join. Camera and microphone access require HTTPS or `localhost`.
-5. **Join without a camera**: If camera access fails, MyTime tries microphone-only access. If that also fails, you can still enter the room and use chat.
-6. **Invite others**: Copy the invite link from the waiting-room prompt or the in-call toolbar, then share it with the people you want to join.
-7. **Keep room size in mind**: A room supports up to 12 participants, including you. Further join attempts are rejected while all places are occupied.
-8. **Mute or unmute**: Use the microphone control to disable or re-enable your local audio track. The control is unavailable if no microphone track was acquired.
-9. **Turn your camera off or on**: Use the camera control to stop sending or resume sending your local video track. This does not remove you from the call.
-10. **Share your screen**: Choose the screen-sharing control and select a screen, window, or tab in the browser picker. Stop sharing from the same control or end sharing through the browser's indicator.
-11. **Use room chat**: Send text messages to everyone currently in the room. Messages are limited to 2,000 characters and are retained only while the room remains active.
-12. **Save recent rooms**: Create an account or log in if MongoDB is configured. Accounts are optional and store room activity; they do not control who may enter a room.
-13. **Leave the call**: Choose **Leave** to stop your local media tracks and disconnect from the room. Other participants remain connected until they leave.
+1. Select **Start a call** on the home page.
+2. Enter a display name and allow camera and microphone access.
+3. Select **Join room**, then share the invitation link.
+4. Use the toolbar to mute, turn off the camera, share the screen or leave.
+5. Open the side panel for chat and activities.
+
+Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 
 ## Security
 
