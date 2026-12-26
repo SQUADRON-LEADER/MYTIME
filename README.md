@@ -1,12 +1,19 @@
-# MyTime: free video calls in your browser
+# MyTime
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-e3432f.svg)](LICENSE)
+**Browser-based video calling and collaboration for up to 12 participants.**
 
-**Live site: [mytime-iu.vercel.app](https://mytime-iu.vercel.app/)**
+[![CI](https://github.com/SQUADRON-LEADER/MYTIME/actions/workflows/ci.yml/badge.svg)](https://github.com/SQUADRON-LEADER/MYTIME/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933.svg)
+![React](https://img.shields.io/badge/React-19-61dafb.svg)
 
-MyTime is a free video calling app that runs entirely in the browser. There is nothing to download and no account is needed: open the site, start a room, send one link, and up to 12 people can talk face to face. Inside the call you get chat, screen sharing, a shared whiteboard, polls, a countdown timer, tic-tac-toe and more.
+[Live application](https://mytime-iu.vercel.app/)
 
-It is built with **React, TypeScript and Vite** on the frontend and **Express, Socket.IO and MongoDB** on the backend. Audio and video travel directly between browsers over **WebRTC**; the server only helps them find each other.
+## Overview
+
+MyTime is a free video calling application that requires no installation and no account. A participant creates a room, shares a single link, and others join directly from their browsers.
+
+Audio and video are exchanged between browsers using **WebRTC**. The backend coordinates rooms and relays signaling messages; it does not receive or record media. The frontend is built with React, TypeScript and Vite, and the backend with Express, Socket.IO and MongoDB.
 
 ## Screenshots
 
