@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/logo.gif" alt="MyTime logo" width="360">
+</p>
+
 # MyTime
 
 **Browser-based video calling and collaboration for up to 12 participants.**
