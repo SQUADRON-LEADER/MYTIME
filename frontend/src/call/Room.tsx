@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import Board from './Board'
+import Dice from './Dice'
+import { snapshot } from './snapshot'
+import { useTilt } from './useTilt'
 import { useLevel } from './useLevel'
-import { REACTIONS, useRoom, type Reaction } from './useRoom'
+import { FILTERS, REACTIONS, useRoom, type Reaction } from './useRoom'
 
 const ICONS = {
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
@@ -18,15 +22,15 @@ const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
 
 interface TileProps {
   stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean
-  pinned: boolean; onPin: () => void; reactions: Reaction[]
+  pinned: boolean; onPin: () => void; reactions: Reaction[]; fx?: string; turn: number
 }
 
-function Video({ stream, label, mine, off, muted, hand, pinned, onPin, reactions }: TileProps) {
+function Video({ stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn }: TileProps) {
   const video = useRef<HTMLVideoElement>(null)
   const level = useLevel(stream)
   useEffect(() => { video.current!.srcObject = stream }, [stream])
   return (
-    <figure ref={level} className={`tile ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''}`}>
+    <figure ref={level} className={`tile fx-${fx} ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''}`} style={{ '--turn': turn } as CSSProperties} {...useTilt()}>
       <video ref={video} autoPlay playsInline muted={mine} />
       {off && <b className="tile__initial" aria-hidden="true">{label[0].toUpperCase()}</b>}
       <figcaption>
@@ -37,6 +41,11 @@ function Video({ stream, label, mine, off, muted, hand, pinned, onPin, reactions
       {hand && <span className="tile__hand" role="img" aria-label="Hand raised">✋</span>}
       <button type="button" className="tile__pin" aria-pressed={pinned} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${label}`} onClick={onPin}><Icon name="pin" /></button>
       {reactions.map((r) => <span key={r.key} className="float" style={{ left: `${20 + (r.key * 23) % 60}%` }}>{r.emoji}</span>)}
+      {reactions.filter((r) => r.emoji === '🎉').map((r) => (
+        <span key={`c${r.key}`} className="confetti" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
+        </span>
+      ))}
     </figure>
   )
 }
@@ -57,8 +66,12 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [off, setOff] = useState<Record<string, boolean>>({})
   const [hand, setHand] = useState(false)
   const [sharingNow, setSharingNow] = useState(false)
-  const me = { name, hand, mic: has('audio') && !off.audio, cam: sharingNow || (has('video') && !off.video) }
-  const { peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const [fx, setFx] = useState('none')
+  const [stage, setStage] = useState(false)
+  const [board, setBoard] = useState(false)
+  const grid = useRef<HTMLDivElement>(null)
+  const me = { name, fx, hand, mic: has('audio') && !off.audio, cam: sharingNow || (has('video') && !off.video) }
+  const { strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -94,6 +107,11 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const nameOf = (id: string) => (id === 'me' ? name : info[id]?.name || 'Guest')
+  // Each tile's distance from the middle, which the 3D stage turns into an angle.
+  const turn = (i: number) => i - (Math.max(2, peers.length + 1) - 1) / 2
+  // The reaction tells everyone a picture was taken.
+  const snap = () => { snapshot(grid.current!, code); react('📸') }
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) send(text.trim(), name); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
   const tile = (id: string) => ({
@@ -104,11 +122,20 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     <div className={`room ${chatOpen ? '' : 'room--wide'}`}>
       <div className="room__main">
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
-        <div className={`room__grid ${pin ? 'has-pin' : ''}`}>
-          <Video stream={local} label={name} mine off={!me.cam} muted={!me.mic} hand={hand} {...tile('me')} />
-          {peers.map((p, i) => <Video key={p.id} stream={p.stream} label={info[p.id]?.name || `Guest ${i + 1}`} off={info[p.id]?.cam === false} muted={info[p.id]?.mic === false} hand={info[p.id]?.hand} {...tile(p.id)} />)}
+        <div className="room__tools">
+          <button className="chip stage-toggle" aria-pressed={stage} onClick={() => setStage(!stage)}>3D stage</button>
+          <button className="chip" aria-pressed={board} onClick={() => setBoard(!board)}>Whiteboard</button>
+          <button className="chip" onClick={rollDice}>Roll dice</button>
+          <button className="chip" onClick={() => setFx(FILTERS[(FILTERS.indexOf(fx) + 1) % FILTERS.length])}>Filter: {fx}</button>
+          <button className="chip" onClick={snap}>Snapshot</button>
+        </div>
+        {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
+        {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
+        <div ref={grid} className={`room__grid ${pin ? 'has-pin' : ''} ${board ? 'is-strip' : stage && !pin ? 'is-stage' : ''}`}>
+          <Video stream={local} label={name} mine off={!me.cam} muted={!me.mic} hand={hand} fx={fx} turn={turn(0)} {...tile('me')} />
+          {peers.map((p, i) => <Video key={p.id} stream={p.stream} label={info[p.id]?.name || `Guest ${i + 1}`} off={info[p.id]?.cam === false} muted={info[p.id]?.mic === false} hand={info[p.id]?.hand} fx={info[p.id]?.fx} turn={turn(i + 1)} {...tile(p.id)} />)}
           {!peers.length && (
-            <div className="tile tile--invite">
+            <div className="tile tile--invite" style={{ '--turn': turn(1) } as CSSProperties}>
               <h2>Waiting for others<span className="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
               <p>Send the link to bring people into this room.</p>
               <button className="btn" onClick={copy}>{copied ? 'Link copied' : 'Copy invite link'}</button>

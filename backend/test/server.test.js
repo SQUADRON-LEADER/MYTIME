@@ -65,6 +65,32 @@ test('peer events are sanitised and stay in the room', async () => {
     assert.deepEqual(got, { a: [], b: [{ name: 'x'.repeat(60), mic: false }], c: [] })
 })
 
+test('whiteboard rejects bad strokes, replays good ones, and clears', async () => {
+    const a = await client()
+    a.emit('join-call', 'wb'); await wait(100)
+    const good = { color: '#e3432f', points: [0, 0, 1, 1] }
+    for (const bad of [null, { ...good, color: 'red' }, { ...good, points: [0] }, { ...good, points: [0, 2] }, { ...good, points: Array(202).fill(0) }]) a.emit('draw', bad)
+    a.emit('draw', { ...good, extra: 1 }); await wait(200)
+    const late = async () => {
+        const s = await client(), got = []
+        s.on('draw', (d) => got.push(d))
+        s.emit('join-call', 'wb'); await wait(200)
+        return got
+    }
+    assert.deepEqual(await late(), [good])
+    a.emit('draw-clear'); await wait(100)
+    assert.deepEqual(await late(), [])
+})
+
+test('dice: everyone gets the same value from 1 to 6', async () => {
+    const a = await client(), b = await client(), got = []
+    for (const s of [a, b]) { s.on('dice', (_, v) => got.push(v)); s.emit('join-call', 'dice') }
+    await wait(100); a.emit('roll-dice', 99); await wait(200)
+    assert.equal(got.length, 2)
+    assert.equal(got[0], got[1])
+    assert.ok(Number.isInteger(got[0]) && got[0] >= 1 && got[0] <= 6)
+})
+
 test('account routes fail closed without a database', async () => {
     const res = await fetch(`${URL}/api/v1/users/login`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
