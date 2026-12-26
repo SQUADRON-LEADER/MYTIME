@@ -50,29 +50,37 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 ## Features
 
 ### Calling
-- **Video and audio** sent peer to peer with WebRTC, with microphone and camera toggles.
-- **No sign-up needed.** Guests join with a name and a room code.
-- **One-link invites** in the form `#/call/<room-code>`. A new room gets an eight-character code.
-- **Up to 12 people** per room.
-- **Screen sharing** of a screen, window or tab.
-- **Pin** any tile to make it large, or switch on the **3D stage** layout.
-- **Works without a camera.** It falls back to microphone only, then to chat only.
-- **Keyboard shortcuts:** `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 
-### Together in the room
-- **Live chat**, with earlier messages shown to people who join late.
-- **Emoji reactions** and **raise hand**.
-- **Whiteboard** that everyone draws on, in five ink colours.
-- **Polls** with up to four options and live counts.
-- **Countdown timer** of 1, 5 or 10 minutes.
-- **Tic-tac-toe**, **dice** and **pick someone** (the server chooses, so it is fair).
-- **Camera filters** (noir, warm, soft, vivid) and a **snapshot** button.
+| Capability | Description |
+| --- | --- |
+| Video and audio | Peer-to-peer over WebRTC, with microphone and camera controls |
+| Guest access | Join with a display name and a room code; no account required |
+| Invitations | A single link in the form `#/call/<room-code>` |
+| Capacity | Up to 12 participants per room |
+| Screen sharing | Share a screen, window or browser tab |
+| Layouts | Pin a participant or switch to the 3D stage |
+| Fallback | Continues with audio only, or chat only, if devices are unavailable |
 
-### Optional accounts
-- Save your recent rooms and rejoin them with one click.
-- **Keep me signed in** for 30 days, password strength meter, show/hide and Caps Lock notice.
-- **Change password**, **sign out everywhere**, **clear history** and **delete account**.
-- **Forgot password** using a one-time recovery code.
+### Collaboration
+
+| Capability | Description |
+| --- | --- |
+| Chat | Live messages, with recent history for late joiners |
+| Reactions | Emoji reactions and raise hand |
+| Whiteboard | Shared drawing in five ink colours |
+| Polls | Up to four options with live results |
+| Timer | Countdown of 1, 5 or 10 minutes |
+| Games and tools | Tic-tac-toe, dice and random participant selection |
+| Camera | Four filters and a snapshot download |
+
+### Accounts (optional)
+
+| Capability | Description |
+| --- | --- |
+| Room history | Save and rejoin recent rooms |
+| Sessions | Optional 30-day sign-in and sign-out on all devices |
+| Password management | Change password, or reset it with a one-time recovery code |
+| Data control | Clear history or delete the account |
 
 ## Using MyTime
 
