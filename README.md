@@ -94,17 +94,18 @@ Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 
 ## Security
 
-- Passwords are hashed with **bcrypt** (cost 12). New ones need at least 8 characters, mixing letters with numbers or symbols.
-- Passwords found in known data breaches are refused, using the [Have I Been Pwned](https://haveibeenpwned.com/Passwords) range API. Only 5 characters of a SHA-1 hash leave the server. If the service is unreachable, the check is skipped.
-- Session tokens and recovery codes are stored only as SHA-256 hashes. Sessions expire after 1 day (30 with "keep me signed in"), at most 5 per account.
-- Tokens travel in the `Authorization` header, never in the URL.
-- Sign-in, sign-up and password reset are rate limited. Limits are held in memory and reset when the server restarts.
-- Security headers on the API, and a Content Security Policy on the frontend.
-- Browsers may call the API only from the origins in `ALLOWED_ORIGINS`.
+| Area | Measure |
+| --- | --- |
+| Passwords | bcrypt (cost 12), strength rules and a breached-password check through Have I Been Pwned |
+| Sessions | Tokens stored as SHA-256 hashes, expiring after 1 or 30 days, five per account |
+| Recovery | One-time recovery codes, stored as hashes |
+| Abuse protection | Rate limits on sign-in, sign-up and password reset |
+| Transport | Token in the `Authorization` header, security headers and a Content Security Policy |
+| Origins | Browser requests restricted to `ALLOWED_ORIGINS` |
 
-**Not included:** two-factor authentication and host approval. Anyone who has a room code can join that room, so share links only with people you trust.
+**Limitations.** There is no two-factor authentication or host approval. Anyone holding a room code can join that room. Rate limits reset when the server restarts, and the breach check is skipped if the service is unreachable.
 
----
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Tech Stack
 
