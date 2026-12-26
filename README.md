@@ -22,6 +22,7 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 - [Usage](#usage)
 - [Security](#security)
 - [Technology](#technology)
+- [Architecture](#architecture)
 - [Quick start](#quick-start)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
@@ -115,6 +116,38 @@ Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 | Backend | Node.js, Express 5, Socket.IO 4, Mongoose 9, bcrypt |
 | Media | WebRTC with Socket.IO signaling |
 | Hosting | Vercel (frontend), Render (backend), MongoDB |
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph Clients["Participants' browsers"]
+    A["Browser A<br/>React + WebRTC"]
+    B["Browser B<br/>React + WebRTC"]
+  end
+
+  subgraph Server["Backend on Render"]
+    API["Express REST API<br/>accounts and history"]
+    WS["Socket.IO<br/>rooms, signaling, chat, activities"]
+  end
+
+  DB[("MongoDB<br/>users and history")]
+  HIBP["Have I Been Pwned<br/>password breach check"]
+  STUN["Google STUN<br/>connection discovery"]
+  CDN["Vercel<br/>static frontend"]
+
+  CDN -->|serves app| Clients
+  A <==>|audio and video, peer to peer| B
+  A <-->|Socket.IO| WS
+  B <-->|Socket.IO| WS
+  A -->|HTTPS| API
+  API --> DB
+  API --> HIBP
+  A -.-> STUN
+  B -.-> STUN
+```
+
+Media travels directly between browsers. The server manages rooms and relays signaling, chat and activities. See the [architecture guide](docs/ARCHITECTURE.md) for details.
 
 ## Quick start
 
