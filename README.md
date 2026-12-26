@@ -29,34 +29,23 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 
 ## Screenshots
 
-Sample photos stand in for camera feeds in the call screenshots.
+| Home page | Lobby |
+| :---: | :---: |
+| <img src="docs/screenshots/01-home.jpg" alt="Home page"> | <img src="docs/screenshots/03-lobby.jpg" alt="Call lobby"> |
 
-### Home page
-![MyTime home page with the headline Make time face to face](docs/screenshots/01-home.jpg)
+| Video call and chat | Polls and timer |
+| :---: | :---: |
+| <img src="docs/screenshots/04-call-chat.jpg" alt="Video call with chat"> | <img src="docs/screenshots/05-activities.jpg" alt="Poll and countdown"> |
 
-### Scroll story
-![Feature section with photos around a short description](docs/screenshots/02-features.jpg)
+| Shared whiteboard | Account creation |
+| :---: | :---: |
+| <img src="docs/screenshots/06-whiteboard.jpg" alt="Whiteboard"> | <img src="docs/screenshots/07-sign-up.jpg" alt="Sign-up form"> |
 
-### Lobby: enter your name and join
-![Call lobby with name and room code fields](docs/screenshots/03-lobby.jpg)
+| Feature overview | Mobile view |
+| :---: | :---: |
+| <img src="docs/screenshots/02-features.jpg" alt="Feature section"> | <img src="docs/screenshots/08-mobile.jpg" alt="Lobby on a phone"> |
 
-### Video call with chat
-![Three people in a video call with the chat panel open](docs/screenshots/04-call-chat.jpg)
-
-### Polls and countdown timer
-![Activities panel showing a live poll and a countdown](docs/screenshots/05-activities.jpg)
-
-### Shared whiteboard
-![Whiteboard shared by everyone in the call](docs/screenshots/06-whiteboard.jpg)
-
-### Create an account
-![Sign-up form with a password strength meter](docs/screenshots/07-sign-up.jpg)
-
-### On a phone
-
-<img src="docs/screenshots/08-mobile.jpg" alt="MyTime lobby on a phone screen" width="300">
-
----
+*Sample photographs stand in for camera feeds.*
 
 ## Features
 
