@@ -11,3 +11,5 @@ services:
         value: production
       - key: MONGODB_URI
         sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://mytime-iu.vercel.app,https://mytime-virid.vercel.app
