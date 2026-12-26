@@ -11,7 +11,7 @@ import { connectToSocket } from './controllers/socketManager.js';
 import userRoutes from './routes/users.routes.js';
 import { securityHeaders } from './middleware.js';
 // Browsers on other sites may not call the API. Set ALLOWED_ORIGINS (comma separated) for another domain.
-const origins = (process.env.ALLOWED_ORIGINS || 'https://mytime-virid.vercel.app').split(',').map((o) => o.trim());
+const origins = (process.env.ALLOWED_ORIGINS || 'https://mytime-iu.vercel.app,https://mytime-virid.vercel.app').split(',').map((o) => o.trim());
 const app = express();
 const server = createServer(app);
 const io = connectToSocket(server, origins);
