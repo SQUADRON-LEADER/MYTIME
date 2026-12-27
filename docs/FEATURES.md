@@ -49,3 +49,7 @@ Send smaller video at about 150 kbit/s on slow or metered connections.
 ## Connection quality
 
 Each tile shows a good, fair or poor link based on round-trip time.
+
+## Save whiteboard
+
+Download the whiteboard as a PNG image.
