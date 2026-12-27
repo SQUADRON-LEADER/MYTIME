@@ -13,3 +13,7 @@ Your own tile is mirrored like a mirror; switch it off under Activities. Others 
 ## Full screen tile
 
 Open any participant in full screen from the button on their tile.
+
+## Picture in picture
+
+Float a participant in a small window while you use other apps, in browsers that support it.
