@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/public/logo.gif" alt="MyTime logo" width="360">
+  <img src="docs/logo.gif" alt="MyTime logo" width="220">
 </p>
 
 # MyTime
