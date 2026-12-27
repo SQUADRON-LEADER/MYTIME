@@ -88,7 +88,7 @@ function Timer() {
 
 export default function Room({ code, name, local, onLeave }: { code: string; name: string; local: MediaStream; onLeave: () => void }) {
   const has = (kind: string) => local.getTracks().some((t) => t.kind === kind)
-  const [off, setOff] = useState<Record<string, boolean>>({})
+  const [off, setOff] = useState<Record<string, boolean>>(() => Object.fromEntries(local.getTracks().map((t) => [t.kind, !t.enabled])))
   const [talking, setTalking] = useState(false)
   const [hand, setHand] = useState(false)
   const [sharingNow, setSharingNow] = useState(false)
