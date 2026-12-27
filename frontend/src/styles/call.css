@@ -257,3 +257,7 @@
 .devices { display: grid; gap: 8px; flex: 0 0 auto; font-size: 13px; }
 .devices label { display: grid; gap: 4px; }
 .devices select { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--ink); color: var(--paper); border: 1px solid var(--line-d); }
+.tile__net { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(7, 4, 4, 0.75); font-size: 12px; }
+.tile__net.is-good { color: #5ec8a0; }
+.tile__net.is-fair { color: #ffc857; }
+.tile__net.is-poor { color: var(--red-hi); }

@@ -40,6 +40,21 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const pcs = useRef(new Map<string, RTCPeerConnection>())
   const screen = useRef<MediaStreamTrack | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [quality, setQuality] = useState<Record<string, string>>({})
+  useEffect(() => {
+    const t = setInterval(async () => {
+      const next: Record<string, string> = {}
+      for (const [id, pc] of pcs.current) {
+        const stats = await pc.getStats().catch(() => null)
+        stats?.forEach((r) => {
+          const rtt = r.currentRoundTripTime
+          if (r.type === 'candidate-pair' && r.nominated && rtt !== undefined) next[id] = rtt < 0.15 ? 'good' : rtt < 0.4 ? 'fair' : 'poor'
+        })
+      }
+      setQuality(next)
+    }, 3000)
+    return () => clearInterval(t)
+  }, [])
   const [saver, setSaver] = useState(false)
   const saverRef = useRef(false)
 
@@ -216,5 +231,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
