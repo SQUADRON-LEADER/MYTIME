@@ -146,3 +146,13 @@ test('undo removes only your own last line', async () => {
     assert.deepEqual(board.map((s) => s.points[0]), [0.1, 0.4])
     assert.equal('by' in board[0], false)
 })
+
+test('only the three pen widths are relayed', async () => {
+    const a = await client(), b = await client()
+    const got = []
+    b.on('draw', (s) => got.push(s.width))
+    a.emit('join-call', 'pen'); b.emit('join-call', 'pen'); await wait(150)
+    for (const width of [14, 999, 'big']) a.emit('draw', { color: '#f6ddd6', points: [0, 0, 1, 1], width })
+    await wait(150)
+    assert.deepEqual(got, [14, undefined, undefined])
+})
