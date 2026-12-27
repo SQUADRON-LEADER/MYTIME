@@ -70,6 +70,10 @@ function Tool({ icon, label, on, ...props }: { icon: keyof typeof ICONS; label: 
   return <button type="button" className="tool" aria-pressed={on} {...props}><Icon name={icon} />{label}</button>
 }
 
+// Only http(s) addresses become links, so a message cannot smuggle in a script URL.
+const linkify = (text: string) => text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) =>
+  i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
+
 function Timer() {
   const [s, setS] = useState(0)
   useEffect(() => {
@@ -227,7 +231,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         <div className="panel__body chat" hidden={tab !== 'chat'}>
         <ul aria-live="polite" ref={list}>
           {!messages.length && <li className="chat__empty">No messages yet. Say hello.</li>}
-          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}</b><p>{m.data}</p></li>)}
+          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}</b><p>{linkify(m.data)}</p></li>)}
         </ul>
         {messages.length > 0 && <button type="button" className="chip chat__save" onClick={saveChat}>Save chat</button>}
         <form onSubmit={submit}>
