@@ -246,3 +246,4 @@
 .tile__pin.tile__full { right: 64px; }
 .tile:fullscreen { border-radius: 0; transform: none; }
 .tile__pin.tile__pip { right: 116px; }
+.chat__save { align-self: center; min-height: 44px; margin-bottom: 4px; }
