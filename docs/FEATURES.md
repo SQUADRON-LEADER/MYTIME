@@ -33,3 +33,7 @@ A short notice says who joined or left.
 ## People list
 
 See everyone in the room and whether they are muted, off camera or raising a hand.
+
+## Camera and microphone picker
+
+Change camera or microphone during a call without rejoining.
