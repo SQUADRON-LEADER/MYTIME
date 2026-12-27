@@ -26,6 +26,7 @@ const ICONS = {
   dice: 'M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01',
   wheel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 3v9l6 6',
   poll: 'M6 20v-7M12 20V5M18 20v-10',
+  full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   grid: 'M9 4v16M15 4v16M4 9h16M4 15h16',
 }
 const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
@@ -52,6 +53,7 @@ function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, react
       </figcaption>
       {hand && <span className="tile__hand" role="img" aria-label="Hand raised">✋</span>}
       <button type="button" className="tile__pin" aria-pressed={pinned} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${label}`} onClick={onPin}><Icon name="pin" /></button>
+      {document.fullscreenEnabled && <button type="button" className="tile__pin tile__full" aria-label={`Full screen ${label}`} title="Full screen" onClick={(e) => { const tile = e.currentTarget.closest('figure')!; void (document.fullscreenElement ? document.exitFullscreen() : tile.requestFullscreen()).catch(() => {}) }}><Icon name="full" /></button>}
       {reactions.map((r) => <span key={r.key} className="float" style={{ left: `${20 + (r.key * 23) % 60}%` }}>{r.emoji}</span>)}
       {reactions.filter((r) => r.emoji === '🎉').map((r) => (
         <span key={`c${r.key}`} className="confetti" aria-hidden="true">
