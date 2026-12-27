@@ -24,6 +24,8 @@ export default function Call() {
   const [name, setName] = useState('')
   const [local, setLocal] = useState<MediaStream | null>(null)
   const [token, setToken] = useState(session.get)
+  const [muted, setMuted] = useState(false)
+  const [dark, setDark] = useState(false)
 
   const join = async (e: FormEvent) => {
     e.preventDefault()
@@ -31,7 +33,9 @@ export default function Call() {
     if (!room || !name.trim()) return
     window.history.replaceState(null, '', `#/call/${encodeURIComponent(room)}`)
     setCode(room)
-    setLocal(await getMedia())
+    const media = await getMedia()
+    media.getTracks().forEach((t) => { t.enabled = !(t.kind === 'audio' ? muted : dark) })
+    setLocal(media)
     if (token) addToHistory(token, room).catch(() => {}) // history is optional, the call is not
   }
   const leave = () => { local?.getTracks().forEach((t) => t.stop()); setLocal(null) }
@@ -59,6 +63,8 @@ export default function Call() {
               <h2>{brand.cta}</h2>
               <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="How others see you" autoComplete="name" required /></label>
               <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={200} required /></label>
+              <label className="check"><input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />Join with microphone off</label>
+              <label className="check"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} />Join with camera off</label>
               <button className="btn">Join room <span aria-hidden="true">→</span></button>
               <p className="hint">Your browser will ask for camera and microphone access.</p>
             </form>
