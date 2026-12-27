@@ -103,6 +103,8 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [picking, setPicking] = useState(false)
   const [pinned, setPinned] = useState('')
   const [panelOpen, setPanelOpen] = useState(true)
+  const [notice, setNotice] = useState('')
+  const known = useRef(new Map<string, string>())
   const [mirror, setMirror] = useState(true)
   const [tab, setTab] = useState<'chat' | 'activities'>('chat')
   const chatOpen = panelOpen && tab === 'chat'
@@ -122,6 +124,18 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   useEffect(() => { acts.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [!!activity.poll, !!activity.game, !!activity.timer, pollForm])
   const pin = pinned === 'me' || peers.some((p) => p.id === pinned) ? pinned : ''
 
+  useEffect(() => {
+    for (const [id, who] of known.current) if (!peers.some((p) => p.id === id)) { known.current.delete(id); setNotice(`${who} left`) }
+    for (const { id } of peers) {
+      const who = info[id]?.name
+      if (who && !known.current.has(id)) { known.current.set(id, who); setNotice(`${who} joined`) }
+    }
+  }, [peers, info])
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => setNotice(''), 3000)
+    return () => clearTimeout(t)
+  }, [notice])
   const toggle = (kind: 'audio' | 'video') => {
     if (!has(kind)) return
     local.getTracks().filter((t) => t.kind === kind).forEach((t) => { t.enabled = !!off[kind] })
@@ -176,6 +190,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     <div className={`room ${panelOpen ? '' : 'room--wide'}`}>
       <div className="room__main">
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
+        <p className="toast" role="status">{notice}</p>
         {picked && <Wheel key={picked.key} names={[name, ...peers.map((p) => nameOf(p.id))]} winner={nameOf(picked.id)} />}
         {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}

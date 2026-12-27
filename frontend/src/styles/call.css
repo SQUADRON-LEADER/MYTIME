@@ -248,3 +248,5 @@
 .tile__pin.tile__pip { right: 116px; }
 .chat__save { align-self: center; min-height: 44px; margin-bottom: 4px; }
 .chat li a { color: inherit; text-decoration: underline; }
+.toast { align-self: center; padding: 6px 16px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 600; animation: up 0.3s var(--out); }
+.toast:empty { position: absolute; opacity: 0; }
