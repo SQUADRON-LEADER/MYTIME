@@ -41,3 +41,7 @@ Change camera or microphone during a call without rejoining.
 ## Join with mic or camera off
 
 Choose in the lobby to join muted or with the camera off.
+
+## Data saver
+
+Send smaller video at about 150 kbit/s on slow or metered connections.
