@@ -99,7 +99,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
-  const { quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -197,7 +197,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
         <p className="toast" role="status">{notice}</p>
         {picked && <Wheel key={picked.key} names={[name, ...peers.map((p) => nameOf(p.id))]} winner={nameOf(picked.id)} />}
-        {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
+        {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} onUndo={undoStroke} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
         <div ref={grid} className={`room__grid ${pin ? 'has-pin' : ''} ${board ? 'is-strip' : stage && !pin ? 'is-stage' : ''}`}>
           <Video stream={local} label={name} mine mirror={mirror} off={!me.cam} muted={!me.mic} hand={hand} fx={fx} turn={turn(0)} {...tile('me')} />

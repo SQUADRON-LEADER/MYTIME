@@ -7,6 +7,7 @@ const REACTIONS = ["👍", "❤️", "😂", "👏", "🎉", "📸"]
 const FILTERS = ["none", "noir", "warm", "soft", "vivid"]
 const INKS = ["#f6ddd6", "#e3432f", "#ffc857", "#5ec8a0", "#6fa8ff"]
 const MAX_STROKES = 2000
+const ink = ({ by, id, ...stroke }) => stroke // who drew what stays on the server
 
 export const connectToSocket = (server, origins) => {
     const io = new Server(server, { cors: { origin: origins } });
@@ -39,7 +40,7 @@ export const connectToSocket = (server, origins) => {
 
             for (const id of room.peers) io.to(id).emit("user-joined", socket.id, [...room.peers])
             socket.emit("activity", view(room.activity))
-            for (const stroke of room.strokes) socket.emit("draw", stroke)
+            for (const stroke of room.strokes) socket.emit("draw", ink(stroke))
             for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
         })
 
@@ -86,9 +87,19 @@ export const connectToSocket = (server, origins) => {
             if (p.length < 2 || p.length > 200 || p.length % 2 || !p.every((n) => typeof n === "number" && n >= 0 && n <= 1)) return
 
             const clean = { color: stroke.color, points: p }
-            room.strokes.push(clean)
+            const id = Number.isInteger(stroke.id) ? stroke.id : undefined // one id per drawn line
+            room.strokes.push({ ...clean, by: socket.id, id })
             if (room.strokes.length > MAX_STROKES) room.strokes.shift()
             for (const id of room.peers) if (id !== socket.id) io.to(id).emit("draw", clean)
+        })
+
+        // Removes the caller's own most recent line, never anyone else's.
+        socket.on("draw-undo", () => {
+            const room = rooms.get(socket.data.room)
+            const last = room?.strokes.findLast((s) => s.by === socket.id && s.id !== undefined)
+            if (!last) return
+            room.strokes = room.strokes.filter((s) => s.by !== socket.id || s.id !== last.id)
+            for (const id of room.peers) io.to(id).emit("draw-reset", room.strokes.map(ink))
         })
 
         socket.on("draw-clear", () => {

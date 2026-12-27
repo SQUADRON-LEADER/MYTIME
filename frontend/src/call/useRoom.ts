@@ -11,7 +11,7 @@ export interface Peer { id: string; stream: MediaStream }
 export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
 export const FILTERS = ['none', 'noir', 'warm', 'soft', 'vivid']
 export const INKS = ['#f6ddd6', '#e3432f', '#ffc857', '#5ec8a0', '#6fa8ff']
-export interface Stroke { color: string; points: number[] }
+export interface Stroke { color: string; points: number[]; id?: number }
 export interface Activity {
   poll: { question: string; options: string[]; votes: Record<string, number> } | null
   timer: { total: number; end: number } | null
@@ -131,6 +131,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
     })
     socket.on('draw', (stroke: Stroke) => setStrokes((s) => [...s, stroke]))
     socket.on('draw-clear', () => setStrokes([]))
+    socket.on('draw-reset', (all: Stroke[]) => setStrokes(all))
 
     const self = (id: string) => (id === socket.id ? 'me' : id)
     socket.on('activity', ({ poll, timer, game }: { poll: Activity['poll']; timer: { total: number; left: number } | null; game: Activity['game'] }) => setActivity({
@@ -193,6 +194,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const rollDice = () => socketRef.current?.emit('roll-dice')
   const draw = (stroke: Stroke) => { socketRef.current?.emit('draw', stroke); setStrokes((s) => [...s, stroke]) }
   const clearBoard = () => socketRef.current?.emit('draw-clear')
+  const undoStroke = () => socketRef.current?.emit('draw-undo')
 
   const act = (action: Action) => socketRef.current?.emit('activity', action)
   const pick = () => socketRef.current?.emit('pick')
@@ -231,5 +233,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
