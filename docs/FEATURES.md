@@ -21,3 +21,7 @@ Float a participant in a small window while you use other apps, in browsers that
 ## Save chat
 
 Download the chat of the current call as a text file.
+
+## Links in chat
+
+Web addresses in messages can be clicked and open in a new tab.
