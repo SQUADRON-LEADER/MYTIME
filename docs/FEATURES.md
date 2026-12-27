@@ -45,3 +45,7 @@ Choose in the lobby to join muted or with the camera off.
 ## Data saver
 
 Send smaller video at about 150 kbit/s on slow or metered connections.
+
+## Connection quality
+
+Each tile shows a good, fair or poor link based on round-trip time.
