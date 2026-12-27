@@ -36,11 +36,11 @@ const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
 
 interface TileProps {
   id: string
-  stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean; mirror?: boolean
+  stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean; mirror?: boolean; net?: string
   pinned: boolean; onPin: () => void; reactions: Reaction[]; fx?: string; turn: number
 }
 
-function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn, mirror }: TileProps) {
+function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn, mirror, net }: TileProps) {
   const video = useRef<HTMLVideoElement>(null)
   const level = useLevel(stream)
   useEffect(() => { video.current!.srcObject = stream }, [stream])
@@ -57,6 +57,7 @@ function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, react
       <button type="button" className="tile__pin" aria-pressed={pinned} aria-label={`${pinned ? 'Unpin' : 'Pin'} ${label}`} onClick={onPin}><Icon name="pin" /></button>
       {document.fullscreenEnabled && <button type="button" className="tile__pin tile__full" aria-label={`Full screen ${label}`} title="Full screen" onClick={(e) => { const tile = e.currentTarget.closest('figure')!; void (document.fullscreenElement ? document.exitFullscreen() : tile.requestFullscreen()).catch(() => {}) }}><Icon name="full" /></button>}
       {document.pictureInPictureEnabled && !off && <button type="button" className="tile__pin tile__pip" aria-label={`Float ${label} in a small window`} title="Picture in picture" onClick={() => void video.current!.requestPictureInPicture().catch(() => {})}><Icon name="pip" /></button>}
+      {net && <span className={`tile__net is-${net}`} title="Connection to this person">{net} link</span>}
       {reactions.map((r) => <span key={r.key} className="float" style={{ left: `${20 + (r.key * 23) % 60}%` }}>{r.emoji}</span>)}
       {reactions.filter((r) => r.emoji === '🎉').map((r) => (
         <span key={`c${r.key}`} className="confetti" aria-hidden="true">
@@ -98,7 +99,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
-  const { saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -200,7 +201,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
         <div ref={grid} className={`room__grid ${pin ? 'has-pin' : ''} ${board ? 'is-strip' : stage && !pin ? 'is-stage' : ''}`}>
           <Video stream={local} label={name} mine mirror={mirror} off={!me.cam} muted={!me.mic} hand={hand} fx={fx} turn={turn(0)} {...tile('me')} />
-          {peers.map((p, i) => <Video key={p.id} stream={p.stream} label={info[p.id]?.name || `Guest ${i + 1}`} off={info[p.id]?.cam === false} muted={info[p.id]?.mic === false} hand={info[p.id]?.hand} fx={info[p.id]?.fx} turn={turn(i + 1)} {...tile(p.id)} />)}
+          {peers.map((p, i) => <Video key={p.id} net={quality[p.id]} stream={p.stream} label={info[p.id]?.name || `Guest ${i + 1}`} off={info[p.id]?.cam === false} muted={info[p.id]?.mic === false} hand={info[p.id]?.hand} fx={info[p.id]?.fx} turn={turn(i + 1)} {...tile(p.id)} />)}
           {!peers.length && (
             <div className="tile tile--invite" style={{ '--turn': turn(1) } as CSSProperties}>
               <h2>Waiting for others<span className="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
