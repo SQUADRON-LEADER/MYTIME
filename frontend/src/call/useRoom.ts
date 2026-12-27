@@ -11,7 +11,7 @@ export interface Peer { id: string; stream: MediaStream }
 export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
 export const FILTERS = ['none', 'noir', 'warm', 'soft', 'vivid']
 export const INKS = ['#f6ddd6', '#e3432f', '#ffc857', '#5ec8a0', '#6fa8ff']
-export interface Stroke { color: string; points: number[]; id?: number }
+export interface Stroke { color: string; points: number[]; id?: number; width?: number }
 export interface Activity {
   poll: { question: string; options: string[]; votes: Record<string, number> } | null
   timer: { total: number; end: number } | null

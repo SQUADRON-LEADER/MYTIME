@@ -87,6 +87,7 @@ export const connectToSocket = (server, origins) => {
             if (p.length < 2 || p.length > 200 || p.length % 2 || !p.every((n) => typeof n === "number" && n >= 0 && n <= 1)) return
 
             const clean = { color: stroke.color, points: p }
+            if ([2, 5, 14].includes(stroke.width)) clean.width = stroke.width
             const id = Number.isInteger(stroke.id) ? stroke.id : undefined // one id per drawn line
             room.strokes.push({ ...clean, by: socket.id, id })
             if (room.strokes.length > MAX_STROKES) room.strokes.shift()
