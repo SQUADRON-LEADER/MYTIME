@@ -5,9 +5,9 @@ let audio: AudioContext | undefined
 // Writes the stream's loudness (0 to 1) to the --level CSS variable, without re-rendering.
 export function useLevel(stream: MediaStream) {
   const ref = useRef<HTMLElement>(null)
-  const tracks = stream.getAudioTracks().length
+  const track = stream.getAudioTracks()[0]?.id
   useEffect(() => {
-    if (!tracks) return
+    if (!track) return
     audio ??= new AudioContext()
     void audio.resume()
     const source = audio.createMediaStreamSource(stream)
@@ -26,6 +26,6 @@ export function useLevel(stream: MediaStream) {
     }
     tick()
     return () => { cancelAnimationFrame(frame); source.disconnect() }
-  }, [stream, tracks])
+  }, [stream, track])
   return ref
 }

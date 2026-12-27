@@ -254,3 +254,6 @@
 .people summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; }
 .people li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
 .people small { color: var(--mute-d); text-align: right; }
+.devices { display: grid; gap: 8px; flex: 0 0 auto; font-size: 13px; }
+.devices label { display: grid; gap: 4px; }
+.devices select { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--ink); color: var(--paper); border: 1px solid var(--line-d); }

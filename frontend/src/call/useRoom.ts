@@ -40,6 +40,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const pcs = useRef(new Map<string, RTCPeerConnection>())
   const screen = useRef<MediaStreamTrack | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [, setDeviceRound] = useState(0) // re-renders after a device swap
 
   const outgoing = (kind: string) =>
     (kind === 'video' && screen.current) || local.getTracks().find((t) => t.kind === kind) || null
@@ -184,7 +185,20 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
     } catch { /* picker cancelled */ }
   }
 
+  const switchDevice = async (kind: 'audio' | 'video', deviceId: string) => {
+    const audio = { echoCancellation: true, noiseSuppression: true }
+    const stream = await navigator.mediaDevices.getUserMedia({ [kind]: { ...(kind === 'audio' ? audio : {}), deviceId: { exact: deviceId } } })
+    const track = stream.getTracks()[0]
+    const old = local.getTracks().find((t) => t.kind === kind)
+    if (old) { track.enabled = old.enabled; old.stop(); local.removeTrack(old) }
+    local.addTrack(track)
+    for (const pc of pcs.current.values())
+      for (const t of pc.getTransceivers())
+        if (t.receiver.track.kind === kind) void t.sender.replaceTrack(outgoing(kind))
+    setDeviceRound((n) => n + 1)
+  }
+
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
