@@ -3,9 +3,9 @@ import { INKS, type Stroke } from './useRoom'
 
 const W = 1600, H = 900
 
-function paint(ctx: CanvasRenderingContext2D, { color, points }: Stroke) {
+function paint(ctx: CanvasRenderingContext2D, { color, points, width = 5 }: Stroke) {
   ctx.strokeStyle = color
-  ctx.lineWidth = 5
+  ctx.lineWidth = width
   ctx.lineCap = ctx.lineJoin = 'round'
   ctx.beginPath()
   ctx.moveTo(points[0] * W, points[1] * H)
@@ -18,6 +18,7 @@ export default function Board({ strokes, onStroke, onClear, onUndo }: { strokes:
   const line = useRef<number[] | null>(null)
   const lineId = useRef(0)
   const [color, setColor] = useState(INKS[0])
+  const [width, setWidth] = useState(5)
 
   useEffect(() => {
     const ctx = canvas.current!.getContext('2d')!
@@ -37,17 +38,18 @@ export default function Board({ strokes, onStroke, onClear, onUndo }: { strokes:
     const points = line.current
     if (!points) return
     points.push(...at(e))
-    paint(canvas.current!.getContext('2d')!, { color, points: points.slice(-4) })
+    paint(canvas.current!.getContext('2d')!, { color, width, points: points.slice(-4) })
     // Send in short pieces so others see the line while it is being drawn.
-    if (points.length >= 40) { onStroke({ color, points, id: lineId.current }); line.current = points.slice(-2) }
+    if (points.length >= 40) { onStroke({ color, width, points, id: lineId.current }); line.current = points.slice(-2) }
   }
-  const up = () => { if (line.current) onStroke({ color, points: line.current, id: lineId.current }); line.current = null }
+  const up = () => { if (line.current) onStroke({ color, width, points: line.current, id: lineId.current }); line.current = null }
 
   return (
     <section className="board" aria-label="Shared whiteboard">
       <canvas ref={canvas} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       <div className="board__bar">
         {INKS.map((ink, i) => <button key={ink} aria-label={`Ink ${i + 1}`} aria-pressed={ink === color} style={{ background: ink }} onClick={() => setColor(ink)} />)}
+        {([[2, 'Thin'], [5, 'Medium'], [14, 'Thick']] as const).map(([w, label]) => <button key={w} className={`chip ${w === width ? 'is-on' : ''}`} aria-pressed={w === width} onClick={() => setWidth(w)}>{label}</button>)}
         <button className="chip" onClick={onUndo}>Undo my line</button>
         <button className="chip" onClick={onClear}>Clear for everyone</button>
       </div>

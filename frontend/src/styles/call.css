@@ -152,7 +152,7 @@
 .board__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; }
 .board__bar button:not(.chip) { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--deep); }
 .board__bar button[aria-pressed='true'] { outline: 2px solid var(--paper); }
-.board__bar .chip { margin-left: auto; min-height: 44px; }
+.board__bar .chip { min-height: 44px; }
 .dice { position: fixed; top: 40%; left: 50%; translate: -50% -50%; z-index: 20; display: grid; justify-items: center; gap: 28px; perspective: 700px; pointer-events: none; }
 .dice p { padding: 8px 18px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 600; animation: up 0.4s var(--out) 1.3s backwards; }
 .dice__cube { position: relative; width: 96px; height: 96px; transform-style: preserve-3d; transform: rotateX(var(--x)) rotateY(var(--y)); animation: tumble 1.4s var(--out); }
