@@ -250,3 +250,7 @@
 .chat li a { color: inherit; text-decoration: underline; }
 .toast { align-self: center; padding: 6px 16px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 600; animation: up 0.3s var(--out); }
 .toast:empty { position: absolute; opacity: 0; }
+.people { flex: 0 0 auto; border: 1px solid var(--line-d); border-radius: 14px; padding: 0 12px; }
+.people summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; }
+.people li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
+.people small { color: var(--mute-d); text-align: right; }
