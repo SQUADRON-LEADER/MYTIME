@@ -245,3 +245,4 @@
 .tile.is-mirrored video { scale: -1 1; }
 .tile__pin.tile__full { right: 64px; }
 .tile:fullscreen { border-radius: 0; transform: none; }
+.tile__pin.tile__pip { right: 116px; }
