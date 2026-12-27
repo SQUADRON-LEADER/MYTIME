@@ -182,6 +182,8 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
+  const state = (p: { mic?: boolean; cam?: boolean; hand?: boolean }) =>
+    [p.mic === false && 'muted', p.cam === false && 'camera off', p.hand && 'hand raised'].filter(Boolean).join(', ')
   const tile = (id: string) => ({
     id, pinned: pin === id, onPin: () => animate(() => setPinned(pin === id ? '' : id)), reactions: reactions.filter((r) => r.from === id),
   })
@@ -230,6 +232,13 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           <span className="tabs__slider" style={{ translate: tab === 'chat' ? '0' : '100%' }} />
         </div>
         <div ref={acts} className="panel__body acts" hidden={tab !== 'activities'}>
+          <details className="people">
+            <summary>People ({peers.length + 1})</summary>
+            <ul>
+              <li><span>{name} (you)</span><small>{state(me)}</small></li>
+              {peers.map((p) => <li key={p.id}><span>{nameOf(p.id)}</span><small>{state(info[p.id] ?? {})}</small></li>)}
+            </ul>
+          </details>
           <div className="tools">
             <Tool icon="board" label="Whiteboard" on={board} onClick={() => animate(() => setBoard(!board))} />
             <Tool icon="stage" label="3D stage" title="3D stage" on={stage} onClick={() => animate(() => setStage(!stage))} />
