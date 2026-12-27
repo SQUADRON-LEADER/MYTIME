@@ -98,7 +98,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
-  const { switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -250,6 +250,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
             <Tool icon="wheel" label="Pick someone" onClick={pick} />
             <Tool icon="poll" label="Poll" on={pollForm || !!activity.poll} disabled={!!activity.poll} onClick={() => setPollForm(!pollForm)} />
             <Tool icon="grid" label="Tic-tac-toe" on={!!activity.game} onClick={() => act({ type: activity.game ? 'game-end' : 'game-start' })} />
+            <Tool icon="screen" label="Data saver" on={saver} onClick={toggleSaver} />
             <Tool icon="mic" label="Devices" on={devices} onClick={() => setDevices(!devices)} />
             <Tool icon="cam" label="Mirror me" on={mirror} onClick={() => setMirror(!mirror)} />
           </div>
