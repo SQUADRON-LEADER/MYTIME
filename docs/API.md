@@ -43,6 +43,7 @@ Common errors are `400` (bad input), `401` (wrong credentials or expired session
 | `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
 | `peer-event` | Bidirectional | Name, mic, camera, hand, filter and reactions |
 | `draw`, `draw-clear` | Bidirectional | Whiteboard strokes (up to 2,000 kept per room) and clearing |
+| `draw-undo` / `draw-reset` | Client → Server / Server → Client | Removes the sender's last line and resends the board |
 | `activity` | Bidirectional | Poll, countdown and tic-tac-toe actions and state |
 | `roll-dice` / `dice` | Client → Server / Server → Client | Server rolls and tells everyone |
 | `pick` / `picked` | Client → Server / Server → Client | Server picks a random participant |

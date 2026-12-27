@@ -13,9 +13,10 @@ function paint(ctx: CanvasRenderingContext2D, { color, points }: Stroke) {
   ctx.stroke()
 }
 
-export default function Board({ strokes, onStroke, onClear }: { strokes: Stroke[]; onStroke: (s: Stroke) => void; onClear: () => void }) {
+export default function Board({ strokes, onStroke, onClear, onUndo }: { strokes: Stroke[]; onStroke: (s: Stroke) => void; onClear: () => void; onUndo: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const line = useRef<number[] | null>(null)
+  const lineId = useRef(0)
   const [color, setColor] = useState(INKS[0])
 
   useEffect(() => {
@@ -31,22 +32,23 @@ export default function Board({ strokes, onStroke, onClear }: { strokes: Stroke[
     const clamp = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 1e4) / 1e4
     return [clamp((e.clientX - r.left - (r.width - W * k) / 2) / (W * k)), clamp((e.clientY - r.top - (r.height - H * k) / 2) / (H * k))]
   }
-  const down = (e: PointerEvent) => { canvas.current!.setPointerCapture(e.pointerId); line.current = at(e) }
+  const down = (e: PointerEvent) => { canvas.current!.setPointerCapture(e.pointerId); line.current = at(e); lineId.current = Math.floor(Math.random() * 1e9) }
   const move = (e: PointerEvent) => {
     const points = line.current
     if (!points) return
     points.push(...at(e))
     paint(canvas.current!.getContext('2d')!, { color, points: points.slice(-4) })
     // Send in short pieces so others see the line while it is being drawn.
-    if (points.length >= 40) { onStroke({ color, points }); line.current = points.slice(-2) }
+    if (points.length >= 40) { onStroke({ color, points, id: lineId.current }); line.current = points.slice(-2) }
   }
-  const up = () => { if (line.current) onStroke({ color, points: line.current }); line.current = null }
+  const up = () => { if (line.current) onStroke({ color, points: line.current, id: lineId.current }); line.current = null }
 
   return (
     <section className="board" aria-label="Shared whiteboard">
       <canvas ref={canvas} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       <div className="board__bar">
         {INKS.map((ink, i) => <button key={ink} aria-label={`Ink ${i + 1}`} aria-pressed={ink === color} style={{ background: ink }} onClick={() => setColor(ink)} />)}
+        <button className="chip" onClick={onUndo}>Undo my line</button>
         <button className="chip" onClick={onClear}>Clear for everyone</button>
       </div>
     </section>
