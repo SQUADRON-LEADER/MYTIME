@@ -105,6 +105,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [picking, setPicking] = useState(false)
   const [pinned, setPinned] = useState('')
   const [panelOpen, setPanelOpen] = useState(true)
+  const [to, setTo] = useState('')
   const [devices, setDevices] = useState(false)
   const [notice, setNotice] = useState('')
   const known = useRef(new Map<string, string>())
@@ -172,15 +173,17 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  // If the chosen person leaves, sending stops. It must not fall back to everyone.
+  const gone = !!to && !peers.some((p) => p.id === to)
   const nameOf = (id: string) => (id === 'me' ? name : info[id]?.name || 'Guest')
   // Each tile's distance from the middle, which the 3D stage turns into an angle.
   const turn = (i: number) => i - (Math.max(2, peers.length + 1) - 1) / 2
   // The reaction tells everyone a picture was taken.
   const snap = () => { snapshot(grid.current!, code); react('📸') }
-  const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) send(text.trim(), name); setText('') }
+  const submit = (e: FormEvent) => { e.preventDefault(); if (gone) return; if (text.trim()) send(text.trim(), name, to); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
   const saveChat = () => {
-    const lines = messages.map((m) => `${m.sender}: ${m.data}`).join('\n')
+    const lines = messages.map((m) => `${m.sender}${m.to ? ' (private)' : ''}: ${m.data}`).join('\n')
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })), download: 'mytime-chat.txt' })
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
@@ -261,12 +264,21 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         <div className="panel__body chat" hidden={tab !== 'chat'}>
         <ul aria-live="polite" ref={list}>
           {!messages.length && <li className="chat__empty">No messages yet. Say hello.</li>}
-          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}</b><p>{linkify(m.data)}</p></li>)}
+          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}{m.to && ` → ${m.mine ? nameOf(m.to) : 'you'} (private)`}</b><p>{linkify(m.data)}</p></li>)}
         </ul>
         {messages.length > 0 && <button type="button" className="chip chat__save" onClick={saveChat}>Save chat</button>}
+        {(peers.length > 0 || to) && (
+          <label className="chat__to">To
+            <select value={to} onChange={(e) => setTo(e.target.value)}>
+              <option value="">Everyone</option>
+              {gone && <option value={to}>Person who left</option>}
+              {peers.map((p) => <option key={p.id} value={p.id}>{nameOf(p.id)} (private)</option>)}
+            </select>
+          </label>
+        )}
         <form onSubmit={submit}>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Message" aria-label="Message" />
-          <button>Send</button>
+          <button disabled={gone}>Send</button>
         </form>
         </div>
       </aside>

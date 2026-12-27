@@ -48,11 +48,17 @@ export const connectToSocket = (server, origins) => {
             if (rooms.get(socket.data.room)?.peers.has(toId)) io.to(toId).emit("signal", socket.id, message)
         })
 
-        socket.on("chat-message", (data, sender) => {
+        socket.on("chat-message", (data, sender, to) => {
             const room = rooms.get(socket.data.room)
             if (!room || typeof data !== "string" || typeof sender !== "string" || !data) return
 
             const m = { data: data.slice(0, 2000), sender: sender.slice(0, 60), from: socket.id }
+            if (to) {
+                // Private: two people only, not kept in history. An unknown target is dropped, never broadcast.
+                if (to === socket.id || !room.peers.has(to)) return
+                for (const id of [socket.id, to]) io.to(id).emit("chat-message", m.data, m.sender, m.from, to)
+                return
+            }
             room.messages.push(m)
             if (room.messages.length > MAX_HISTORY) room.messages.shift()
             for (const id of room.peers) io.to(id).emit("chat-message", m.data, m.sender, m.from)

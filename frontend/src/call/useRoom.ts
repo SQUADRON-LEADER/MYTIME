@@ -6,7 +6,7 @@ import { API } from './api'
 const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
 const KINDS = ['audio', 'video'] as const
 
-export interface Message { data: string; sender: string; mine: boolean }
+export interface Message { data: string; sender: string; mine: boolean; to?: string }
 export interface Peer { id: string; stream: MediaStream }
 export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
 export const FILTERS = ['none', 'noir', 'warm', 'soft', 'vivid']
@@ -174,8 +174,8 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
         console.error('signaling failed', e)
       }
     })
-    socket.on('chat-message', (data: string, sender: string, from: string) =>
-      setMessages((m) => [...m, { data, sender, mine: from === socket.id }]))
+    socket.on('chat-message', (data: string, sender: string, from: string, to?: string) =>
+      setMessages((m) => [...m, { data, sender, mine: from === socket.id, to }]))
 
     return () => {
       socket.disconnect()
@@ -231,7 +231,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
     setDeviceRound((n) => n + 1)
   }
 
-  const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
+  const send = (text: string, name: string, to?: string) => socketRef.current?.emit('chat-message', text, name, to || undefined)
 
   return { undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
