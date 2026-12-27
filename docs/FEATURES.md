@@ -29,3 +29,7 @@ Web addresses in messages can be clicked and open in a new tab.
 ## Join and leave notices
 
 A short notice says who joined or left.
+
+## People list
+
+See everyone in the room and whether they are muted, off camera or raising a hand.
