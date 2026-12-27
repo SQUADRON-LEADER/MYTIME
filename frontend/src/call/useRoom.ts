@@ -40,6 +40,21 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const pcs = useRef(new Map<string, RTCPeerConnection>())
   const screen = useRef<MediaStreamTrack | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [saver, setSaver] = useState(false)
+  const saverRef = useRef(false)
+
+  // Caps what we send: about 150 kbit/s at half size. Saves our upload and the others' download.
+  const limit = (pc: RTCPeerConnection) => {
+    for (const sender of pc.getSenders()) {
+      if (sender.track?.kind !== 'video') continue
+      const params = sender.getParameters()
+      if (!params.encodings?.length) continue
+      params.encodings[0].maxBitrate = saverRef.current ? 150_000 : undefined
+      params.encodings[0].scaleResolutionDownBy = saverRef.current ? 2 : 1
+      void sender.setParameters(params).catch(() => {})
+    }
+  }
+  const toggleSaver = () => { saverRef.current = !saverRef.current; setSaver(saverRef.current); pcs.current.forEach(limit) }
   const [, setDeviceRound] = useState(0) // re-renders after a device swap
 
   const outgoing = (kind: string) =>
@@ -62,6 +77,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
       const pc = new RTCPeerConnection(ICE)
       const stream = new MediaStream()
       conns.set(id, pc)
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') limit(pc) }
       pc.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', id, { ice: e.candidate }) }
       pc.ontrack = (e) => {
         stream.addTrack(e.track)
@@ -200,5 +216,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string) => socketRef.current?.emit('chat-message', text, name)
 
-  return { switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
