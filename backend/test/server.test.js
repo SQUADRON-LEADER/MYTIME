@@ -133,3 +133,16 @@ test('account routes fail closed without a database', async () => {
     assert.equal(res.status, 503)
     assert.equal((await res.json()).token, undefined)
 })
+
+test('undo removes only your own last line', async () => {
+    const a = await client(), b = await client()
+    let board
+    b.on('draw-reset', (s) => { board = s })
+    a.emit('join-call', 'undo'); b.emit('join-call', 'undo'); await wait(150)
+    const line = (x, id) => ({ color: '#f6ddd6', points: [x, 0, x, 1], id })
+    a.emit('draw', line(0.1, 1)); a.emit('draw', line(0.2, 2)); a.emit('draw', line(0.3, 2)); await wait(80)
+    b.emit('draw', line(0.4, 3)); await wait(80)
+    a.emit('draw-undo'); await wait(150)
+    assert.deepEqual(board.map((s) => s.points[0]), [0.1, 0.4])
+    assert.equal('by' in board[0], false)
+})
