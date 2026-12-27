@@ -40,7 +40,7 @@ Common errors are `400` (bad input), `401` (wrong credentials or expired session
 | `room-full` | Server → Client | Rejects the join when 12 participants are already in the room |
 | `user-joined` | Server → Client | Broadcasts the joining socket ID and the current socket-ID list to every room participant; the newcomer uses the list to start peer connections |
 | `signal` | Bidirectional | Relays WebRTC SDP offers/answers and ICE candidates to a target socket only when that socket is a current member of the sender's room |
-| `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters |
+| `chat-message` | Bidirectional | Client sends `(data, sender)`; the server broadcasts `(data, sender, socketId)` to room members, truncating messages to 2,000 characters and names to 60 characters. A third argument (socket ID) sends privately to that room member and is not stored |
 | `peer-event` | Bidirectional | Name, mic, camera, hand, filter and reactions |
 | `draw`, `draw-clear` | Bidirectional | Whiteboard strokes (up to 2,000 kept per room) and clearing |
 | `draw-undo` / `draw-reset` | Client → Server / Server → Client | Removes the sender's last line and resends the board |
