@@ -175,6 +175,7 @@ Open `http://localhost:5630`.
 
 | Guide | Contents |
 | --- | --- |
+| [Call features](docs/FEATURES.md) | What you can do inside a call |
 | [Architecture](docs/ARCHITECTURE.md) | Project structure and call lifecycle |
 | [API reference](docs/API.md) | HTTP endpoints and Socket.IO events |
 | [Development](docs/DEVELOPMENT.md) | Local setup, environment variables and tests |
