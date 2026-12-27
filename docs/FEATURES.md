@@ -37,3 +37,7 @@ See everyone in the room and whether they are muted, off camera or raising a han
 ## Camera and microphone picker
 
 Change camera or microphone during a call without rejoining.
+
+## Join with mic or camera off
+
+Choose in the lobby to join muted or with the camera off.
