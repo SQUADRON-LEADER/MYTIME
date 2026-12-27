@@ -99,7 +99,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
-  const { undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -174,7 +174,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   })
 
   // If the chosen person leaves, sending stops. It must not fall back to everyone.
-  const gone = !!to && !peers.some((p) => p.id === to)
+  const gone = !!to && (!canPrivate || !peers.some((p) => p.id === to))
   const nameOf = (id: string) => (id === 'me' ? name : info[id]?.name || 'Guest')
   // Each tile's distance from the middle, which the 3D stage turns into an angle.
   const turn = (i: number) => i - (Math.max(2, peers.length + 1) - 1) / 2
@@ -267,7 +267,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}{m.to && ` → ${m.mine ? nameOf(m.to) : 'you'} (private)`}</b><p>{linkify(m.data)}</p></li>)}
         </ul>
         {messages.length > 0 && <button type="button" className="chip chat__save" onClick={saveChat}>Save chat</button>}
-        {(peers.length > 0 || to) && (
+        {((canPrivate && peers.length > 0) || to) && (
           <label className="chat__to">To
             <select value={to} onChange={(e) => setTo(e.target.value)}>
               <option value="">Everyone</option>

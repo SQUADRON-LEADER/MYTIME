@@ -39,6 +39,8 @@ export const connectToSocket = (server, origins) => {
             socket.data.room = code
 
             for (const id of room.peers) io.to(id).emit("user-joined", socket.id, [...room.peers])
+            // An older server would send a private message to everyone, so the client offers it only after this.
+            socket.emit("private-ok")
             socket.emit("activity", view(room.activity))
             for (const stroke of room.strokes) socket.emit("draw", ink(stroke))
             for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
