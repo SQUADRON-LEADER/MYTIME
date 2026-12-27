@@ -80,6 +80,7 @@ function Timer() {
 export default function Room({ code, name, local, onLeave }: { code: string; name: string; local: MediaStream; onLeave: () => void }) {
   const has = (kind: string) => local.getTracks().some((t) => t.kind === kind)
   const [off, setOff] = useState<Record<string, boolean>>({})
+  const [talking, setTalking] = useState(false)
   const [hand, setHand] = useState(false)
   const [sharingNow, setSharingNow] = useState(false)
   const [fx, setFx] = useState('none')
@@ -87,7 +88,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [board, setBoard] = useState(false)
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
-  const me = { name, fx, hand, mic: has('audio') && !off.audio, cam: sharingNow || (has('video') && !off.video) }
+  const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
   const { activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
@@ -117,9 +118,24 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     local.getTracks().filter((t) => t.kind === kind).forEach((t) => { t.enabled = !!off[kind] })
     setOff({ ...off, [kind]: !off[kind] })
   }
+  // Push to talk: while muted, hold Space. Other controls keep their normal Space behaviour.
+  useEffect(() => {
+    if (!off.audio) return
+    const set = (on: boolean) => { local.getAudioTracks().forEach((t) => { t.enabled = on }); setTalking(on) }
+    const key = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || (e.target as HTMLElement).closest('input,select,textarea,summary,a,button:not([data-ptt])')) return
+      e.preventDefault()
+      if (!e.repeat) set(e.type === 'keydown')
+    }
+    const stop = () => set(false)
+    window.addEventListener('keydown', key)
+    window.addEventListener('keyup', key)
+    window.addEventListener('blur', stop)
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); window.removeEventListener('blur', stop); setTalking(false) }
+  }, [off.audio, local])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input')) return
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input,select')) return
       const key = e.key.toLowerCase()
       if (key === 'm') toggle('audio')
       else if (key === 'v') toggle('video')
@@ -166,7 +182,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
             </div>
           )}
           <div className="room__bar">
-            <button onClick={() => toggle('audio')} disabled={!has('audio')} title="M" className={off.audio ? 'is-off' : ''}><Icon name="mic" slash={off.audio} /><span>{off.audio ? 'Unmute' : 'Mute'}</span></button>
+            <button onClick={() => toggle('audio')} disabled={!has('audio')} data-ptt title="M, or hold Space to talk while muted" className={off.audio && !talking ? 'is-off' : ''}><Icon name="mic" slash={off.audio} /><span>{off.audio ? 'Unmute' : 'Mute'}</span></button>
             <button onClick={() => toggle('video')} disabled={!has('video')} title="V" className={off.video ? 'is-off' : ''}><Icon name="cam" slash={off.video} /><span>{off.video ? 'Camera on' : 'Camera off'}</span></button>
             <button onClick={toggleShare} className={sharing ? 'is-on' : ''}><Icon name="screen" /><span>{sharing ? 'Stop sharing' : 'Share screen'}</span></button>
             <button className="is-icon" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label="Reactions" title="Reactions"><Icon name="smile" /></button>
