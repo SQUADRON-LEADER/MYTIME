@@ -44,6 +44,20 @@ export default function Board({ strokes, onStroke, onClear, onUndo }: { strokes:
   }
   const up = () => { if (line.current) onStroke({ color, width, points: line.current, id: lineId.current }); line.current = null }
 
+  const save = () => {
+    const out = Object.assign(document.createElement('canvas'), { width: W, height: H })
+    const ctx = out.getContext('2d')!
+    ctx.fillStyle = '#070404'
+    ctx.fillRect(0, 0, W, H)
+    ctx.drawImage(canvas.current!, 0, 0)
+    out.toBlob((blob) => {
+      if (!blob) return
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'mytime-board.png' })
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    })
+  }
+
   return (
     <section className="board" aria-label="Shared whiteboard">
       <canvas ref={canvas} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
@@ -51,6 +65,7 @@ export default function Board({ strokes, onStroke, onClear, onUndo }: { strokes:
         {INKS.map((ink, i) => <button key={ink} aria-label={`Ink ${i + 1}`} aria-pressed={ink === color} style={{ background: ink }} onClick={() => setColor(ink)} />)}
         {([[2, 'Thin'], [5, 'Medium'], [14, 'Thick']] as const).map(([w, label]) => <button key={w} className={`chip ${w === width ? 'is-on' : ''}`} aria-pressed={w === width} onClick={() => setWidth(w)}>{label}</button>)}
         <button className="chip" onClick={onUndo}>Undo my line</button>
+        <button className="chip" onClick={save}>Save image</button>
         <button className="chip" onClick={onClear}>Clear for everyone</button>
       </div>
     </section>
