@@ -158,6 +158,12 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const snap = () => { snapshot(grid.current!, code); react('📸') }
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) send(text.trim(), name); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
+  const saveChat = () => {
+    const lines = messages.map((m) => `${m.sender}: ${m.data}`).join('\n')
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })), download: 'mytime-chat.txt' })
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
   const tile = (id: string) => ({
     id, pinned: pin === id, onPin: () => animate(() => setPinned(pin === id ? '' : id)), reactions: reactions.filter((r) => r.from === id),
   })
@@ -223,6 +229,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           {!messages.length && <li className="chat__empty">No messages yet. Say hello.</li>}
           {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}</b><p>{m.data}</p></li>)}
         </ul>
+        {messages.length > 0 && <button type="button" className="chip chat__save" onClick={saveChat}>Save chat</button>}
         <form onSubmit={submit}>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Message" aria-label="Message" />
           <button>Send</button>
