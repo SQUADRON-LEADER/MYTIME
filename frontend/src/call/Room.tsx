@@ -33,16 +33,16 @@ const Icon = ({ name, slash }: { name: keyof typeof ICONS; slash?: boolean }) =>
 
 interface TileProps {
   id: string
-  stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean
+  stream: MediaStream; label: string; mine?: boolean; off?: boolean; muted?: boolean; hand?: boolean; mirror?: boolean
   pinned: boolean; onPin: () => void; reactions: Reaction[]; fx?: string; turn: number
 }
 
-function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn }: TileProps) {
+function Video({ id, stream, label, mine, off, muted, hand, pinned, onPin, reactions, fx = 'none', turn, mirror }: TileProps) {
   const video = useRef<HTMLVideoElement>(null)
   const level = useLevel(stream)
   useEffect(() => { video.current!.srcObject = stream }, [stream])
   return (
-    <figure ref={level} className={`tile fx-${fx} ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''}`} style={{ '--turn': turn, viewTransitionName: `tile-${id}` } as CSSProperties} {...useTilt()}>
+    <figure ref={level} className={`tile fx-${fx} ${off ? 'is-off' : ''} ${pinned ? 'is-pinned' : ''} ${mirror ? 'is-mirrored' : ''}`} style={{ '--turn': turn, viewTransitionName: `tile-${id}` } as CSSProperties} {...useTilt()}>
       <video ref={video} autoPlay playsInline muted={mine} />
       {off && <b className="tile__initial" aria-hidden="true">{label[0].toUpperCase()}</b>}
       <figcaption>
@@ -95,6 +95,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [picking, setPicking] = useState(false)
   const [pinned, setPinned] = useState('')
   const [panelOpen, setPanelOpen] = useState(true)
+  const [mirror, setMirror] = useState(true)
   const [tab, setTab] = useState<'chat' | 'activities'>('chat')
   const chatOpen = panelOpen && tab === 'chat'
   const [seen, setSeen] = useState(0)
@@ -165,7 +166,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
         <div ref={grid} className={`room__grid ${pin ? 'has-pin' : ''} ${board ? 'is-strip' : stage && !pin ? 'is-stage' : ''}`}>
-          <Video stream={local} label={name} mine off={!me.cam} muted={!me.mic} hand={hand} fx={fx} turn={turn(0)} {...tile('me')} />
+          <Video stream={local} label={name} mine mirror={mirror} off={!me.cam} muted={!me.mic} hand={hand} fx={fx} turn={turn(0)} {...tile('me')} />
           {peers.map((p, i) => <Video key={p.id} stream={p.stream} label={info[p.id]?.name || `Guest ${i + 1}`} off={info[p.id]?.cam === false} muted={info[p.id]?.mic === false} hand={info[p.id]?.hand} fx={info[p.id]?.fx} turn={turn(i + 1)} {...tile(p.id)} />)}
           {!peers.length && (
             <div className="tile tile--invite" style={{ '--turn': turn(1) } as CSSProperties}>
@@ -209,6 +210,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
             <Tool icon="wheel" label="Pick someone" onClick={pick} />
             <Tool icon="poll" label="Poll" on={pollForm || !!activity.poll} disabled={!!activity.poll} onClick={() => setPollForm(!pollForm)} />
             <Tool icon="grid" label="Tic-tac-toe" on={!!activity.game} onClick={() => act({ type: activity.game ? 'game-end' : 'game-start' })} />
+            <Tool icon="cam" label="Mirror me" on={mirror} onClick={() => setMirror(!mirror)} />
           </div>
           <Activities activity={activity} act={act} nameOf={nameOf} pollForm={pollForm} closeForm={() => setPollForm(false)} />
         </div>
