@@ -25,3 +25,7 @@ Download the chat of the current call as a text file.
 ## Links in chat
 
 Web addresses in messages can be clicked and open in a new tab.
+
+## Join and leave notices
+
+A short notice says who joined or left.
