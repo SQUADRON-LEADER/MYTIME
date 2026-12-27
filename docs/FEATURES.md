@@ -17,3 +17,7 @@ Open any participant in full screen from the button on their tile.
 ## Picture in picture
 
 Float a participant in a small window while you use other apps, in browsers that support it.
+
+## Save chat
+
+Download the chat of the current call as a text file.
