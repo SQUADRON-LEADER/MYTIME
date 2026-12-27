@@ -40,6 +40,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const pcs = useRef(new Map<string, RTCPeerConnection>())
   const screen = useRef<MediaStreamTrack | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [canPrivate, setCanPrivate] = useState(false)
   const [quality, setQuality] = useState<Record<string, string>>({})
   useEffect(() => {
     const t = setInterval(async () => {
@@ -146,7 +147,9 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
       timers.add(t)
     })
 
+    socket.on('private-ok', () => setCanPrivate(true))
     socket.on('connect', () => {
+      setCanPrivate(false)
       setStrokes([]); dropAll(); setMessages([]); setStatus(''); socket.emit('join-call', code) })
     socket.on('connect_error', () => setStatus('Cannot reach the server. Retrying…'))
     socket.on('disconnect', () => setStatus('Connection lost. Reconnecting…'))
@@ -233,5 +236,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string, to?: string) => socketRef.current?.emit('chat-message', text, name, to || undefined)
 
-  return { undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }

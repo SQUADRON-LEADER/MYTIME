@@ -159,8 +159,11 @@ test('only the three pen widths are relayed', async () => {
 
 test('private messages reach only the chosen person', async () => {
     const a = await client(), b = await client(), c = await client()
+    let offered = false
+    a.on('private-ok', () => { offered = true })
     for (const s of [a, b, c]) s.emit('join-call', 'dm')
     await wait(150)
+    assert.equal(offered, true)
     a.emit('chat-message', 'psst', 'a', b.id)
     a.emit('chat-message', 'lost', 'a', 'not-in-the-room')
     await wait(150)
