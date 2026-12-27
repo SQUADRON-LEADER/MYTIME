@@ -156,3 +156,14 @@ test('only the three pen widths are relayed', async () => {
     await wait(150)
     assert.deepEqual(got, [14, undefined, undefined])
 })
+
+test('private messages reach only the chosen person', async () => {
+    const a = await client(), b = await client(), c = await client()
+    for (const s of [a, b, c]) s.emit('join-call', 'dm')
+    await wait(150)
+    a.emit('chat-message', 'psst', 'a', b.id)
+    a.emit('chat-message', 'lost', 'a', 'not-in-the-room')
+    await wait(150)
+    const late = await client(); late.emit('join-call', 'dm'); await wait(150)
+    assert.deepEqual([a.chat, b.chat, c.chat, late.chat], [['psst'], ['psst'], [], []])
+})
