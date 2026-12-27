@@ -243,3 +243,5 @@
 .more .chip, .account form .chip { min-height: 44px; }
 .call .chip.is-danger { border-color: var(--red); color: var(--red-hi); }
 .tile.is-mirrored video { scale: -1 1; }
+.tile__pin.tile__full { right: 64px; }
+.tile:fullscreen { border-radius: 0; transform: none; }
