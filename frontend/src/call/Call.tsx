@@ -27,6 +27,7 @@ export default function Call() {
   const [token, setToken] = useState(session.get)
   const [muted, setMuted] = useState(false)
   const [dark, setDark] = useState(false)
+  const [joining, setJoining] = useState(false)
 
   // Signed-in people start with their account name, unless they already typed one.
   useEffect(() => { if (token) getMe(token).then((me) => setName((n) => n || me.name)).catch(() => {}) }, [token])
@@ -34,13 +35,15 @@ export default function Call() {
   const join = async (e: FormEvent) => {
     e.preventDefault()
     const room = roomCode(code)
-    if (!room || !name.trim()) return
+    if (!room || !name.trim() || joining) return
+    setJoining(true)
     window.history.replaceState(null, '', `#/call/${encodeURIComponent(room)}`)
     setCode(room)
     try { localStorage.setItem('mytime-name', name.trim()) } catch { /* private mode */ }
     const media = await getMedia()
     media.getTracks().forEach((t) => { t.enabled = !(t.kind === 'audio' ? muted : dark) })
     setLocal(media)
+    setJoining(false)
     if (token) addToHistory(token, room).catch(() => {}) // history is optional, the call is not
   }
   const leave = () => { local?.getTracks().forEach((t) => t.stop()); setLocal(null) }
@@ -70,7 +73,7 @@ export default function Call() {
               <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={500} placeholder="Code or invite link" required /></label>
               <label className="check"><input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />Join with microphone off</label>
               <label className="check"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} />Join with camera off</label>
-              <button className="btn">Join room <span aria-hidden="true">→</span></button>
+              <button className="btn" disabled={joining}>{joining ? 'Joining…' : <>Join room <span aria-hidden="true">→</span></>}</button>
               <p className="hint">Your browser will ask for camera and microphone access.</p>
             </form>
             <Account token={token} onToken={(t, remember) => { session.set(t, remember); setToken(t) }} onPick={setCode} />
