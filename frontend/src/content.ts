@@ -10,7 +10,7 @@ export interface Step { n: string; title: string; ph: PhSpec; text: string }
 export interface Note { q: string; who: string; from: string; site: string; month: string; year: string }
 export interface CallUseCase { title: string; detail: string; feature: string; site: string }
 
-export const brand = { name: 'MyTime', mark: '◐', email: 'hello@mytime.example', cta: 'Start a call' }
+export const brand = { name: 'MyTime', mark: '◐', issues: 'https://github.com/SQUADRON-LEADER/MYTIME/issues', cta: 'Start a call' }
 export const nav = [
   { label: 'Features', href: '#why' }, { label: 'Call quality', href: '#skies' },
   { label: 'How it works', href: '#week' }, { label: 'Live sessions', href: '#departures' },
