@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { register } from '../call/api'
 import RecoveryCode from '../call/RecoveryCode'
 import PasswordField, { passwordProblem } from '../call/PasswordField'
@@ -14,12 +14,28 @@ export default function ProfileDialog({ open, onClose }: ProfileDialogProps) {
   const [success, setSuccess] = useState('')
   const [code, setCode] = useState('')
 
+  const opener = useRef<HTMLElement | null>(null)
+  if (!open) opener.current = null
+  else opener.current ??= document.activeElement as HTMLElement | null
+
+  // Focus goes back to where it was when the dialog closes.
+  useEffect(() => {
+    if (!open) return
+    const from = opener.current // cleared by the closing render before this cleanup runs
+    return () => from?.focus()
+  }, [open])
+
   useEffect(() => {
     if (!open) return
 
     const previousOverflow = document.body.style.overflow
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
+      if (event.key !== 'Tab') return
+      // Tab wraps inside the dialog instead of reaching the page behind it.
+      const items = [...document.querySelectorAll<HTMLElement>('.profile-dialog :is(button, input):not(:disabled)')]
+      const edge = event.shiftKey ? items[0] : items.at(-1)
+      if (document.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items.at(-1) : items[0])?.focus() }
     }
 
     document.body.style.overflow = 'hidden'
