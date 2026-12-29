@@ -165,6 +165,7 @@ const logoutAll = withUser(async (req, res, user) => {
 const changePassword = withUser(async (req, res, user) => {
     const { password, newPassword, remember } = req.body ?? {};
     if (!isText(password, newPassword)) return fail(res, httpStatus.BAD_REQUEST, "Please provide both passwords")
+    if (password === newPassword) return fail(res, httpStatus.BAD_REQUEST, "Choose a password different from the current one")
     const problem = await newPasswordProblem(newPassword, user.username)
     if (problem) return fail(res, httpStatus.BAD_REQUEST, problem)
     if (!await passwordOk(req, res, user, user.username, password)) return

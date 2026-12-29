@@ -98,3 +98,11 @@ test('login ignores the case of the username', async () => {
     await call(users.register, { body: { name: 'P', username: 'Priya', password: PASS }, ip })
     assert.equal((await call(users.login, { body: { username: 'priya', password: PASS }, ip })).code, 200)
 })
+
+test('the new password must differ from the current one', async () => {
+    fakeDb()
+    const ip = '7.7.7.7'
+    await call(users.register, { body: { name: 'S', username: 'sana', password: PASS }, ip })
+    const { token } = (await call(users.login, { body: { username: 'sana', password: PASS }, ip })).body
+    assert.equal((await call(users.changePassword, { token, body: { password: PASS, newPassword: PASS }, ip })).code, 400)
+})
