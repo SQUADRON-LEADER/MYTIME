@@ -91,3 +91,10 @@ test('rejoining a room does not duplicate it in history', async () => {
     for (const meeting_code of ['abc', 'xyz', 'abc']) await call(users.addToHistory, { token, body: { meeting_code } })
     assert.deepEqual(db.meetings.map((m) => m.meetingCode), ['abc', 'xyz'])
 })
+
+test('login ignores the case of the username', async () => {
+    fakeDb()
+    const ip = '6.6.6.6'
+    await call(users.register, { body: { name: 'P', username: 'Priya', password: PASS }, ip })
+    assert.equal((await call(users.login, { body: { username: 'priya', password: PASS }, ip })).code, 200)
+})
