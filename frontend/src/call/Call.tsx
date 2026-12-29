@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { brand, hero } from '../content'
 import { LogoMark } from '../components/Nav'
 import Account from './Account'
-import { addToHistory, session } from './api'
+import { addToHistory, getMe, session } from './api'
 import Room from './Room'
 import { roomCode } from './text'
 
@@ -27,6 +27,9 @@ export default function Call() {
   const [token, setToken] = useState(session.get)
   const [muted, setMuted] = useState(false)
   const [dark, setDark] = useState(false)
+
+  // Signed-in people start with their account name, unless they already typed one.
+  useEffect(() => { if (token) getMe(token).then((me) => setName((n) => n || me.name)).catch(() => {}) }, [token])
 
   const join = async (e: FormEvent) => {
     e.preventDefault()
