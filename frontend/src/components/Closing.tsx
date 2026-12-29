@@ -46,7 +46,7 @@ export function Footer() {
         <div className="foot__brand"><LogoMark size={24} /><span className="brand-wordmark">{brand.name}</span></div>
         <div className="foot__clocks">{closing.clocks.map((c) => <Clock key={c.name} {...c} />)}</div>
         <div className="foot__links">
-          <a href={`mailto:${brand.email}`}>{brand.email}</a>
+          <a href={brand.issues}>Report a problem</a>
           {closing.links.map((l) => <a key={l.label} href={l.href} onClick={l.href.startsWith('#') ? (e) => { e.preventDefault(); scrollTo(l.href) } : undefined}>{l.label}</a>)}
         </div>
         <p className="foot__copy">© {new Date().getFullYear()} {brand.name}. Make time for the people who matter.</p>
