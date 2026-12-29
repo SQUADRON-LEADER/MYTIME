@@ -61,6 +61,11 @@ function setRecoveryCode(user) {
 }
 const readCode = (text) => text.trim().toLowerCase()
 
+// Exact match first, then ignoring case: registration already treats "Priya" and "priya" as one name.
+const findByName = async (username) =>
+    await User.findOne({ username }).maxTimeMS(3000)
+    ?? await User.findOne({ username }).collation({ locale: "en", strength: 2 }).maxTimeMS(3000)
+
 // Every account route needs the database. Fail closed when it is down.
 const withDb = (handler) => async (req, res) => {
     if (mongoose.connection.readyState !== 1) {
@@ -116,7 +121,7 @@ const login = withDb(async (req, res) => {
     const { username, password, remember } = req.body ?? {};
     if (!isText(username, password)) return fail(res, httpStatus.BAD_REQUEST, "Please provide username and password")
 
-    const user = await User.findOne({ username }).maxTimeMS(3000);
+    const user = await findByName(username);
     if (!await passwordOk(req, res, user, username, password)) return
     const token = await startSession(user, remember === true)
     res.json({ token, breached: await breached(password) })
@@ -177,7 +182,7 @@ const resetPassword = withDb(async (req, res) => {
     if (failures.blocked(key) || attempts.blocked(req.ip)) return tooMany(res)
     attempts.add(req.ip)
 
-    const user = await User.findOne({ username }).maxTimeMS(3000)
+    const user = await findByName(username)
     if (!user?.recovery || user.recovery !== sha("sha256", readCode(recoveryCode))) {
         failures.add(key)
         return fail(res, httpStatus.UNAUTHORIZED, "Invalid username or recovery code")
