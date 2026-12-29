@@ -23,3 +23,15 @@ Render's health check confirms that the HTTP service responds; inspect the JSON 
 
 Vite embeds `VITE_*` values into the frontend bundle at build time; update the appropriate Vercel environment and redeploy after changing the backend URL.
 
+
+## TURN server (optional)
+
+Some office and mobile networks block direct connections. Set these on the frontend host and redeploy:
+
+| Variable | Example |
+| --- | --- |
+| `VITE_TURN_URL` | `turn:turn.example.com:3478` |
+| `VITE_TURN_USERNAME` | from your TURN provider |
+| `VITE_TURN_PASSWORD` | from your TURN provider |
+
+These values are visible to anyone who loads the site. Use limited or short-lived credentials.

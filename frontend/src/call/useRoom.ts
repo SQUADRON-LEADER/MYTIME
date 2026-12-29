@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { API } from './api'
 
-// shortcut: STUN only, so calls fail behind strict NATs; add a TURN server before real users.
-const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+// shortcut: without VITE_TURN_URL, calls fail behind strict NATs; set one before real users.
+const { VITE_TURN_URL: turn, VITE_TURN_USERNAME: username, VITE_TURN_PASSWORD: credential } = import.meta.env
+const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, ...(turn ? [{ urls: turn, username, credential }] : [])] }
 const KINDS = ['audio', 'video'] as const
 
 export interface Message { data: string; sender: string; mine: boolean; to?: string; at?: number }
