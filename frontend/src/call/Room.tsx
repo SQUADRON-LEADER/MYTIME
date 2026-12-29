@@ -109,6 +109,11 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pinned, setPinned] = useState('')
   const [panelOpen, setPanelOpen] = useState(true)
   const [to, setTo] = useState('')
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
   const [devices, setDevices] = useState(false)
   const [notice, setNotice] = useState('')
   const known = useRef(new Map<string, string>())
