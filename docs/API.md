@@ -53,3 +53,5 @@ Room membership and chat history live in backend memory, not MongoDB. Each room 
 
 Calls use a peer-to-peer mesh: the backend relays signaling only, while each browser negotiates a separate `RTCPeerConnection` with every other participant. The 12-person room cap limits the number of peer connections each browser must maintain.
 
+
+Every delivered `chat-message` ends with two more arguments: the private recipient (or `null`) and the server time in milliseconds.
