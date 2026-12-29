@@ -129,8 +129,18 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   useEffect(() => {
     if (!chatOpen) return
     setSeen(messages.length)
+    // Follow new messages only from near the bottom, so reading older ones is not interrupted.
+    const el = list.current
+    if (!el) return
+    const newest = el.lastElementChild as HTMLElement | null
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < (newest?.offsetHeight ?? 0) + 120
+    if (near || messages.at(-1)?.mine) el.scrollTo({ top: el.scrollHeight })
+  }, [messages])
+  useEffect(() => {
+    if (!chatOpen) return
+    setSeen(messages.length)
     list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [messages, chatOpen])
+  }, [chatOpen])
   const unread = chatOpen ? 0 : Math.max(0, messages.length - seen)
   const live = !!(activity.poll || activity.game || activity.timer)
   const acts = useRef<HTMLDivElement>(null)
