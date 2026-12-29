@@ -3,7 +3,7 @@ import { onFrame } from './ticker'
 let lenis: Lenis | null = null
 export function startLenis(): Lenis {
   if (lenis) return lenis
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: !window.matchMedia('(prefers-reduced-motion: reduce)').matches })
   const l = lenis
   onFrame((t) => l.raf(t))
   return lenis
