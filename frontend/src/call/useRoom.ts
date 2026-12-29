@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { API } from './api'
+import { VIDEO } from './text'
 
 // shortcut: without VITE_TURN_URL, calls fail behind strict NATs; set one before real users.
 const { VITE_TURN_URL: turn, VITE_TURN_USERNAME: username, VITE_TURN_PASSWORD: credential } = import.meta.env
@@ -67,7 +68,8 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
       if (sender.track?.kind !== 'video') continue
       const params = sender.getParameters()
       if (!params.encodings?.length) continue
-      params.encodings[0].maxBitrate = saverRef.current ? 150_000 : undefined
+      // In a mesh every extra person is another upload, so big rooms send less to each.
+      params.encodings[0].maxBitrate = saverRef.current ? 150_000 : pcs.current.size > 3 ? 500_000 : undefined
       params.encodings[0].scaleResolutionDownBy = saverRef.current ? 2 : 1
       void sender.setParameters(params).catch(() => {})
     }
@@ -95,7 +97,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
       const pc = new RTCPeerConnection(ICE)
       const stream = new MediaStream()
       conns.set(id, pc)
-      pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') limit(pc) }
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') conns.forEach(limit) }
       pc.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', id, { ice: e.candidate }) }
       pc.ontrack = (e) => {
         stream.addTrack(e.track)
@@ -226,7 +228,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const switchDevice = async (kind: 'audio' | 'video', deviceId: string) => {
     const audio = { echoCancellation: true, noiseSuppression: true }
-    const stream = await navigator.mediaDevices.getUserMedia({ [kind]: { ...(kind === 'audio' ? audio : {}), deviceId: { exact: deviceId } } })
+    const stream = await navigator.mediaDevices.getUserMedia({ [kind]: { ...(kind === 'audio' ? audio : VIDEO), deviceId: { exact: deviceId } } })
     const track = stream.getTracks()[0]
     const old = local.getTracks().find((t) => t.kind === kind)
     if (old) { track.enabled = old.enabled; old.stop(); local.removeTrack(old) }

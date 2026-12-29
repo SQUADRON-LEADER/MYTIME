@@ -4,7 +4,7 @@ import { LogoMark } from '../components/Nav'
 import Account from './Account'
 import { addToHistory, getMe, session } from './api'
 import Room from './Room'
-import { roomCode } from './text'
+import { roomCode, VIDEO } from './text'
 
 const codeFromHash = () => {
   try { return decodeURIComponent(window.location.hash.split('/')[2] ?? '') } catch { return '' }
@@ -14,7 +14,7 @@ const newCode = () => crypto.randomUUID().replaceAll('-', '').slice(0, 16)
 async function getMedia() {
   const audio = { echoCancellation: true, noiseSuppression: true }
   // Fall back to mic only, then to watch and chat only.
-  for (const constraints of [{ audio, video: true }, { audio }]) {
+  for (const constraints of [{ audio, video: VIDEO }, { audio }]) {
     try { return await navigator.mediaDevices.getUserMedia(constraints) } catch { /* try the next */ }
   }
   return new MediaStream()

@@ -9,3 +9,6 @@ export function roomCode(input: string) {
   const code = input.trim().split('#/call/').pop()!.trim()
   try { return decodeURIComponent(code) } catch { return code }
 }
+
+// Asks for 720p. The browser gives the closest the camera can do.
+export const VIDEO = { width: { ideal: 1280 }, height: { ideal: 720 } }
