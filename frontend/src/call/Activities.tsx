@@ -6,10 +6,14 @@ const WINS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], 
 interface Props { activity: Activity; act: (a: Action) => void; nameOf: (id: string) => string; pollForm: boolean; closeForm: () => void }
 
 export default function Activities({ activity: { poll, timer, game }, act, nameOf, pollForm, closeForm }: Props) {
+  const [error, setError] = useState('')
   const start = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    act({ type: 'poll-start', question: f.get('question'), options: f.getAll('option') })
+    const options = f.getAll('option').map((o) => String(o).trim()).filter(Boolean)
+    if (new Set(options).size !== options.length) return setError('Each option must be different.')
+    setError('')
+    act({ type: 'poll-start', question: f.get('question'), options })
     closeForm()
   }
   const votes = Object.values(poll?.votes ?? {})
@@ -25,6 +29,7 @@ export default function Activities({ activity: { poll, timer, game }, act, nameO
           <h2>New poll</h2>
           <input name="question" placeholder="Question" aria-label="Question" maxLength={120} required />
           {[1, 2, 3, 4].map((n) => <input key={n} name="option" placeholder={`Option ${n}`} aria-label={`Option ${n}`} maxLength={60} required={n < 3} />)}
+          {error && <p role="alert">{error}</p>}
           <button className="chip is-on">Start poll</button>
         </form>
       )}
