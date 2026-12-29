@@ -207,7 +207,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const turn = (i: number) => i - (Math.max(2, peers.length + 1) - 1) / 2
   // The reaction tells everyone a picture was taken.
   const snap = () => { snapshot(grid.current!, code); react('📸') }
-  const submit = (e: FormEvent) => { e.preventDefault(); if (gone) return; if (text.trim()) send(text.trim(), name, to); setText('') }
+  const submit = (e: FormEvent) => { e.preventDefault(); if (gone || status) return; if (text.trim()) send(text.trim(), name, to); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
   const saveChat = () => {
     const lines = messages.map((m) => `${m.at ? `[${clock(m.at)}] ` : ''}${m.sender}${m.to ? ' (private)' : ''}: ${m.data}`).join('\n')
@@ -309,7 +309,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         )}
         <form onSubmit={submit}>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Message" aria-label="Message" />
-          <button disabled={gone}>Send</button>
+          <button disabled={gone || !!status}>Send</button>
         </form>
         </div>
       </aside>
