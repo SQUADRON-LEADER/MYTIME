@@ -4,6 +4,7 @@ import { LogoMark } from '../components/Nav'
 import Account from './Account'
 import { addToHistory, session } from './api'
 import Room from './Room'
+import { roomCode } from './text'
 
 const codeFromHash = () => {
   try { return decodeURIComponent(window.location.hash.split('/')[2] ?? '') } catch { return '' }
@@ -29,7 +30,7 @@ export default function Call() {
 
   const join = async (e: FormEvent) => {
     e.preventDefault()
-    const room = code.trim()
+    const room = roomCode(code)
     if (!room || !name.trim()) return
     window.history.replaceState(null, '', `#/call/${encodeURIComponent(room)}`)
     setCode(room)
@@ -62,7 +63,7 @@ export default function Call() {
             <form className="join" onSubmit={join}>
               <h2>{brand.cta}</h2>
               <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="How others see you" autoComplete="name" required /></label>
-              <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={200} required /></label>
+              <label>Room code<input value={code} onChange={(e) => setCode(e.target.value)} maxLength={500} placeholder="Code or invite link" required /></label>
               <label className="check"><input type="checkbox" checked={muted} onChange={(e) => setMuted(e.target.checked)} />Join with microphone off</label>
               <label className="check"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} />Join with camera off</label>
               <button className="btn">Join room <span aria-hidden="true">→</span></button>
