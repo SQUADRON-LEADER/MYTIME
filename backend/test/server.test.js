@@ -73,7 +73,7 @@ test('whiteboard rejects bad strokes, replays good ones, and clears', async () =
     a.emit('draw', { ...good, extra: 1 }); await wait(200)
     const late = async () => {
         const s = await client(), got = []
-        s.on('draw', (d) => got.push(d))
+        s.on('draw-reset', (all) => got.push(...all))
         s.emit('join-call', 'wb'); await wait(200)
         return got
     }
