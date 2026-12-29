@@ -224,6 +224,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
               <h2>Waiting for others<span className="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
               <p>Send the link to bring people into this room.</p>
               <button className="btn" onClick={copy}>{copied ? 'Link copied' : 'Copy invite link'}</button>
+              {!!navigator.share && <button type="button" className="chip" onClick={() => void navigator.share({ title: 'Join my MyTime call', url: window.location.href }).catch(() => {})}>Share link</button>}
             </div>
           )}
         </div>
