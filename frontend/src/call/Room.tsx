@@ -151,6 +151,22 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     return () => clearTimeout(t)
   }, [notice])
   useEffect(() => { if (slow) setNotice('Too many messages. Wait a few seconds.') }, [slow])
+  // Shows the number of messages that arrived while the tab was in the background.
+  const [away, setAway] = useState(false)
+  const read = useRef(0)
+  useEffect(() => {
+    const change = () => setAway(document.hidden)
+    document.addEventListener('visibilitychange', change)
+    return () => document.removeEventListener('visibilitychange', change)
+  }, [])
+  useEffect(() => {
+    if (!away) read.current = messages.length
+    const fresh = messages.length - read.current
+    if (fresh <= 0) return
+    const title = document.title
+    document.title = `(${fresh}) New message`
+    return () => { document.title = title }
+  }, [away, messages])
   const toggle = (kind: 'audio' | 'video') => {
     if (!has(kind)) return
     local.getTracks().filter((t) => t.kind === kind).forEach((t) => { t.enabled = !!off[kind] })
