@@ -9,7 +9,7 @@ import { roomCode } from './text'
 const codeFromHash = () => {
   try { return decodeURIComponent(window.location.hash.split('/')[2] ?? '') } catch { return '' }
 }
-const newCode = () => crypto.randomUUID().slice(0, 8)
+const newCode = () => crypto.randomUUID().replaceAll('-', '').slice(0, 16)
 
 async function getMedia() {
   const audio = { echoCancellation: true, noiseSuppression: true }
