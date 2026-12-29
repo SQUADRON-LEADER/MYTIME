@@ -22,7 +22,7 @@ async function getMedia() {
 
 export default function Call() {
   const [code, setCode] = useState(() => codeFromHash() || newCode())
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => { try { return localStorage.getItem('mytime-name') ?? '' } catch { return '' } })
   const [local, setLocal] = useState<MediaStream | null>(null)
   const [token, setToken] = useState(session.get)
   const [muted, setMuted] = useState(false)
@@ -34,6 +34,7 @@ export default function Call() {
     if (!room || !name.trim()) return
     window.history.replaceState(null, '', `#/call/${encodeURIComponent(room)}`)
     setCode(room)
+    try { localStorage.setItem('mytime-name', name.trim()) } catch { /* private mode */ }
     const media = await getMedia()
     media.getTracks().forEach((t) => { t.enabled = !(t.kind === 'audio' ? muted : dark) })
     setLocal(media)
