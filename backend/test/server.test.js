@@ -180,3 +180,10 @@ test('a flood of chat messages is cut off and the sender is told', async () => {
     await wait(200)
     assert.deepEqual([b.chat.length, told], [10, 5])
 })
+
+test('an oversized packet closes the connection', async () => {
+    const a = await client()
+    const closed = new Promise((r) => a.on('disconnect', r))
+    a.emit('signal', 'x', 'y'.repeat(100_000))
+    await closed
+})

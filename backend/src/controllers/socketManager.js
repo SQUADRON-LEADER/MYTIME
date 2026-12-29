@@ -11,7 +11,7 @@ const MAX_STROKES = 2000
 const ink = ({ by, id, ...stroke }) => stroke // who drew what stays on the server
 
 export const connectToSocket = (server, origins) => {
-    const io = new Server(server, { cors: { origin: origins } });
+    const io = new Server(server, { cors: { origin: origins }, maxHttpBufferSize: 64 * 1024 });
 
     // Maps, not plain objects: a room called "constructor" must not hit Object.prototype.
     const rooms = new Map() // code -> { peers: Set<socketId>, messages: [], strokes: [] }
