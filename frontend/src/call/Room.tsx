@@ -286,6 +286,12 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
               {peers.map((p) => <li key={p.id}><span>{nameOf(p.id)}</span><small>{state(info[p.id] ?? {})}</small></li>)}
             </ul>
           </details>
+          <details className="people">
+            <summary>Keyboard shortcuts</summary>
+            <ul>
+              {[['M', 'Mute or unmute'], ['V', 'Camera on or off'], ['H', 'Raise or lower hand'], ['Space', 'Hold to talk while muted'], ['Esc', 'Close reactions']].map(([key, what]) => <li key={key}><span>{what}</span><kbd>{key}</kbd></li>)}
+            </ul>
+          </details>
           <div className="tools">
             <Tool icon="board" label="Whiteboard" on={board} onClick={() => animate(() => setBoard(!board))} />
             <Tool icon="stage" label="3D stage" title="3D stage" on={stage} onClick={() => animate(() => setStage(!stage))} />
