@@ -73,6 +73,18 @@ function Countdown({ timer, act }: { timer: Activity['timer']; act: (a: Action) 
     return () => clearInterval(t)
   }, [timer])
 
+  const over = !!timer && timer.end <= now
+  useEffect(() => {
+    if (!over) return
+    const audio = new AudioContext(), tone = audio.createOscillator(), gain = audio.createGain()
+    gain.gain.value = 0.1
+    tone.frequency.value = 880
+    tone.connect(gain).connect(audio.destination)
+    tone.onended = () => void audio.close()
+    tone.start()
+    tone.stop(audio.currentTime + 0.6)
+  }, [over])
+
   if (!timer) return (
     <div className="countdown-start">
       <span>Countdown</span>
