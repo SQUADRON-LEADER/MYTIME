@@ -104,7 +104,7 @@ export const callUseCases: { title: string; titleEm: string; rows: CallUseCase[]
 
 export const closing: {
   word: string; category: string; definition: string
-  title: string[]; clocks: { name: string; tz: string }[]; links: string[]
+  title: string[]; clocks: { name: string; tz: string }[]; links: { label: string; href: string }[]
 } = {
   word: 'MyTime', category: 'VIDEO CALLING',
   definition: 'Bring your team, family and friends together face to face, from wherever they are.',
@@ -113,5 +113,10 @@ export const closing: {
     { name: 'New York', tz: 'America/New_York' }, { name: 'London', tz: 'Europe/London' },
     { name: 'Singapore', tz: 'Asia/Singapore' }, { name: 'Sydney', tz: 'Australia/Sydney' },
   ],
-  links: ['Features', 'Help', 'About', 'Privacy'],
+  links: [
+    { label: 'Features', href: '#why' },
+    { label: 'Help', href: 'https://github.com/SQUADRON-LEADER/MYTIME/blob/main/docs/TROUBLESHOOTING.md' },
+    { label: 'About', href: 'https://github.com/SQUADRON-LEADER/MYTIME#readme' },
+    { label: 'Privacy', href: 'https://github.com/SQUADRON-LEADER/MYTIME/blob/main/docs/PRIVACY.md' },
+  ],
 }
