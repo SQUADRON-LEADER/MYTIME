@@ -170,3 +170,13 @@ test('private messages reach only the chosen person', async () => {
     const late = await client(); late.emit('join-call', 'dm'); await wait(150)
     assert.deepEqual([a.chat, b.chat, c.chat, late.chat], [['psst'], ['psst'], [], []])
 })
+
+test('a flood of chat messages is cut off and the sender is told', async () => {
+    const a = await client(), b = await client()
+    let told = 0
+    a.on('slow-down', () => told++)
+    a.emit('join-call', 'flood'); b.emit('join-call', 'flood'); await wait(150)
+    for (let i = 0; i < 15; i++) a.emit('chat-message', `m${i}`, 'a')
+    await wait(200)
+    assert.deepEqual([b.chat.length, told], [10, 5])
+})

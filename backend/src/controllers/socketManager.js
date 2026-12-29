@@ -1,4 +1,5 @@
 import { Server } from "socket.io"
+import { limiter } from "../middleware.js"
 import { forget, newActivity, runActivity, view } from "./activities.js"
 
 const MAX_PEERS = 12
@@ -15,7 +16,15 @@ export const connectToSocket = (server, origins) => {
     // Maps, not plain objects: a room called "constructor" must not hit Object.prototype.
     const rooms = new Map() // code -> { peers: Set<socketId>, messages: [], strokes: [] }
 
+    // Per socket, so one tab cannot flood a room. Each limit is far above what a person does.
+    const limits = { chat: limiter(10, 5000), react: limiter(20, 5000), roll: limiter(5, 5000), draw: limiter(300, 5000), activity: limiter(30, 5000) }
+
     io.on("connection", (socket) => {
+        const flooding = (kind) => {
+            if (limits[kind].blocked(socket.id)) return true
+            limits[kind].add(socket.id)
+            return false
+        }
 
         const leave = () => {
             const room = rooms.get(socket.data.room)
@@ -53,6 +62,7 @@ export const connectToSocket = (server, origins) => {
         socket.on("chat-message", (data, sender, to) => {
             const room = rooms.get(socket.data.room)
             if (!room || typeof data !== "string" || typeof sender !== "string" || !data) return
+            if (flooding("chat")) return socket.emit("slow-down")
 
             const m = { data: data.slice(0, 2000), sender: sender.slice(0, 60), from: socket.id }
             if (to) {
@@ -74,7 +84,7 @@ export const connectToSocket = (server, origins) => {
             const out = {}
             if (typeof event.name === "string") out.name = event.name.slice(0, 60)
             for (const key of ["mic", "cam", "hand"]) if (typeof event[key] === "boolean") out[key] = event[key]
-            if (REACTIONS.includes(event.reaction)) out.reaction = event.reaction
+            if (REACTIONS.includes(event.reaction) && !flooding("react")) out.reaction = event.reaction
             if (FILTERS.includes(event.fx)) out.fx = event.fx
             for (const id of room.peers) if (id !== socket.id) io.to(id).emit("peer-event", socket.id, out)
         })
@@ -82,7 +92,7 @@ export const connectToSocket = (server, origins) => {
         // The server rolls, so everyone sees the same number and nobody picks their own.
         socket.on("roll-dice", () => {
             const room = rooms.get(socket.data.room)
-            if (!room) return
+            if (!room || flooding("roll")) return
             const value = 1 + Math.floor(Math.random() * 6)
             for (const id of room.peers) io.to(id).emit("dice", socket.id, value)
         })
@@ -91,7 +101,7 @@ export const connectToSocket = (server, origins) => {
         socket.on("draw", (stroke) => {
             const room = rooms.get(socket.data.room)
             const p = stroke?.points
-            if (!room || !INKS.includes(stroke?.color) || !Array.isArray(p)) return
+            if (!room || flooding("draw") || !INKS.includes(stroke?.color) || !Array.isArray(p)) return
             if (p.length < 2 || p.length > 200 || p.length % 2 || !p.every((n) => typeof n === "number" && n >= 0 && n <= 1)) return
 
             const clean = { color: stroke.color, points: p }
@@ -120,13 +130,13 @@ export const connectToSocket = (server, origins) => {
 
         socket.on("activity", (action) => {
             const room = rooms.get(socket.data.room)
-            if (!room || !runActivity(room.activity, socket.id, action)) return
+            if (!room || flooding("activity") || !runActivity(room.activity, socket.id, action)) return
             for (const id of room.peers) io.to(id).emit("activity", view(room.activity))
         })
 
         socket.on("pick", () => {
             const room = rooms.get(socket.data.room)
-            if (!room) return
+            if (!room || flooding("roll")) return
             const all = [...room.peers]
             const picked = all[Math.floor(Math.random() * all.length)]
             for (const id of all) io.to(id).emit("picked", picked)

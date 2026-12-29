@@ -41,6 +41,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
   const screen = useRef<MediaStreamTrack | null>(null)
   const [sharing, setSharing] = useState(false)
   const [canPrivate, setCanPrivate] = useState(false)
+  const [slow, setSlow] = useState(0) // counts messages the server refused
   const [quality, setQuality] = useState<Record<string, string>>({})
   useEffect(() => {
     const t = setInterval(async () => {
@@ -147,6 +148,7 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
       timers.add(t)
     })
 
+    socket.on('slow-down', () => setSlow((n) => n + 1))
     socket.on('private-ok', () => setCanPrivate(true))
     socket.on('connect', () => {
       setCanPrivate(false)
@@ -236,5 +238,5 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
 
   const send = (text: string, name: string, to?: string) => socketRef.current?.emit('chat-message', text, name, to || undefined)
 
-  return { canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
+  return { slow, canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare }
 }
