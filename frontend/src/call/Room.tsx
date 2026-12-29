@@ -5,6 +5,7 @@ import Board from './Board'
 import Devices from './Devices'
 import Dice from './Dice'
 import { snapshot } from './snapshot'
+import { linkParts } from './text'
 import { useTilt } from './useTilt'
 import { useLevel } from './useLevel'
 import { FILTERS, REACTIONS, useRoom, type Reaction } from './useRoom'
@@ -73,7 +74,7 @@ function Tool({ icon, label, on, ...props }: { icon: keyof typeof ICONS; label: 
 }
 
 // Only http(s) addresses become links, so a message cannot smuggle in a script URL.
-const linkify = (text: string) => text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) =>
+const linkify = (text: string) => linkParts(text).map((part, i) =>
   i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
