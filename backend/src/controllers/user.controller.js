@@ -221,7 +221,8 @@ const addToHistory = withUser(async (req, res, user) => {
     const { meeting_code } = req.body ?? {};
     if (!isText(meeting_code)) return fail(res, httpStatus.BAD_REQUEST, "Missing meeting code")
 
-    await Meeting.create({ user_id: user.username, meetingCode: meeting_code })
+    // Rejoining a room moves it to the top instead of listing it twice.
+    await Meeting.updateOne({ user_id: user.username, meetingCode: meeting_code }, { date: new Date() }, { upsert: true })
     fail(res, httpStatus.CREATED, "Added code to history")
 })
 
