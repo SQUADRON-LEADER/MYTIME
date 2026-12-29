@@ -231,7 +231,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
           <div className="room__bar">
             <button onClick={() => toggle('audio')} disabled={!has('audio')} data-ptt title="M, or hold Space to talk while muted" className={off.audio && !talking ? 'is-off' : ''}><Icon name="mic" slash={off.audio} /><span>{off.audio ? 'Unmute' : 'Mute'}</span></button>
             <button onClick={() => toggle('video')} disabled={!has('video')} title="V" className={off.video ? 'is-off' : ''}><Icon name="cam" slash={off.video} /><span>{off.video ? 'Camera on' : 'Camera off'}</span></button>
-            <button onClick={toggleShare} className={sharing ? 'is-on' : ''}><Icon name="screen" /><span>{sharing ? 'Stop sharing' : 'Share screen'}</span></button>
+            {!!navigator.mediaDevices?.getDisplayMedia && <button onClick={toggleShare} className={sharing ? 'is-on' : ''}><Icon name="screen" /><span>{sharing ? 'Stop sharing' : 'Share screen'}</span></button>}
             <button className="is-icon" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label="Reactions" title="Reactions"><Icon name="smile" /></button>
             <button className={`is-icon ${hand ? 'is-off' : ''}`} onClick={() => setHand(!hand)} aria-pressed={hand} aria-label="Raise hand" title="Raise hand (H)"><Icon name="hand" /></button>
             <button className="is-icon" onClick={() => setPanelOpen(!panelOpen)} aria-expanded={panelOpen} aria-label={unread ? `Side panel, ${unread} unread` : 'Side panel'} title="Side panel"><Icon name="panel" />{!panelOpen && unread > 0 && <em key={unread}>{unread}</em>}</button>
