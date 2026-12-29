@@ -99,7 +99,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [pollForm, setPollForm] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const me = { name, fx, hand, mic: has('audio') && (!off.audio || talking), cam: sharingNow || (has('video') && !off.video) }
-  const { canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
+  const { slow, canPrivate, undoStroke, quality, saver, toggleSaver, switchDevice, activity, act, picked, pick, strokes, draw, clearBoard, roll, rollDice, peers, info, reactions, react, messages, status, send, sharing, toggleShare } = useRoom(code, local, me)
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -140,6 +140,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
     const t = setTimeout(() => setNotice(''), 3000)
     return () => clearTimeout(t)
   }, [notice])
+  useEffect(() => { if (slow) setNotice('Too many messages. Wait a few seconds.') }, [slow])
   const toggle = (kind: 'audio' | 'video') => {
     if (!has(kind)) return
     local.getTracks().filter((t) => t.kind === kind).forEach((t) => { t.enabled = !!off[kind] })
