@@ -187,3 +187,12 @@ test('an oversized packet closes the connection', async () => {
     a.emit('signal', 'x', 'y'.repeat(100_000))
     await closed
 })
+
+test('a poll with two identical options is refused', async () => {
+    const a = await client()
+    let state
+    a.on('activity', (s) => { state = s })
+    a.emit('join-call', 'dupe'); await wait(100)
+    a.emit('activity', { type: 'poll-start', question: 'Q', options: ['Yes', 'Yes '] }); await wait(100)
+    assert.equal(state.poll, null)
+})

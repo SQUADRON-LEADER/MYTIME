@@ -20,7 +20,7 @@ const actions = {
     "poll-start": (state, id, { question, options }) => {
         const q = text(question, 120)
         const list = Array.isArray(options) ? options.map((o) => text(o, 60)).filter(Boolean).slice(0, 4) : []
-        if (!q || list.length < 2) return false
+        if (!q || list.length < 2 || new Set(list).size !== list.length) return false
         state.poll = { question: q, options: list, votes: {} }
     },
     "poll-vote": (state, id, { option }) => {
