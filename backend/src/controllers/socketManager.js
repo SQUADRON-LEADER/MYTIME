@@ -51,7 +51,7 @@ export const connectToSocket = (server, origins) => {
             // An older server would send a private message to everyone, so the client offers it only after this.
             socket.emit("private-ok")
             socket.emit("activity", view(room.activity))
-            for (const stroke of room.strokes) socket.emit("draw", ink(stroke))
+            if (room.strokes.length) socket.emit("draw-reset", room.strokes.map(ink))
             for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
         })
 
