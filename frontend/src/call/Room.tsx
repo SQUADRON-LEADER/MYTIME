@@ -113,6 +113,8 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const [notice, setNotice] = useState('')
   const known = useRef(new Map<string, string>())
   const [mirror, setMirror] = useState(true)
+  const [warned, setWarned] = useState(false)
+  const missing = [!has('audio') && 'microphone', !has('video') && 'camera'].filter(Boolean).join(' or ')
   const [tab, setTab] = useState<'chat' | 'activities'>('chat')
   const chatOpen = panelOpen && tab === 'chat'
   const [seen, setSeen] = useState(0)
@@ -203,6 +205,9 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
       <div className="room__main">
         <p className="room__status"><span role="status">{status || `Room ${code} · ${peers.length + 1} here`}</span> · <Timer /></p>
         <p className="toast" role="status">{notice}</p>
+        {missing && !warned && (
+          <p className="warning" role="alert">No {missing} access. Allow it in your browser and join again. <button type="button" onClick={() => setWarned(true)}>Dismiss</button></p>
+        )}
         {picked && <Wheel key={picked.key} names={[name, ...peers.map((p) => nameOf(p.id))]} winner={nameOf(picked.id)} />}
         {board && <Board strokes={strokes} onStroke={draw} onClear={clearBoard} onUndo={undoStroke} />}
         {roll && <Dice key={roll.key} value={roll.value} name={nameOf(roll.from)} />}
