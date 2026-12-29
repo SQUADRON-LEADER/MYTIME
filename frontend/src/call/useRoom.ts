@@ -6,7 +6,7 @@ import { API } from './api'
 const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
 const KINDS = ['audio', 'video'] as const
 
-export interface Message { data: string; sender: string; mine: boolean; to?: string }
+export interface Message { data: string; sender: string; mine: boolean; to?: string; at?: number }
 export interface Peer { id: string; stream: MediaStream }
 export const REACTIONS = ['👍', '❤️', '😂', '👏', '🎉']
 export const FILTERS = ['none', 'noir', 'warm', 'soft', 'vivid']
@@ -179,8 +179,8 @@ export function useRoom(code: string, local: MediaStream, me: Me) {
         console.error('signaling failed', e)
       }
     })
-    socket.on('chat-message', (data: string, sender: string, from: string, to?: string) =>
-      setMessages((m) => [...m, { data, sender, mine: from === socket.id, to }]))
+    socket.on('chat-message', (data: string, sender: string, from: string, to?: string, at?: number) =>
+      setMessages((m) => [...m, { data, sender, mine: from === socket.id, to, at }]))
 
     return () => {
       socket.disconnect()

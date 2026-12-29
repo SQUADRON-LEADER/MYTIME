@@ -76,6 +76,8 @@ function Tool({ icon, label, on, ...props }: { icon: keyof typeof ICONS; label: 
 const linkify = (text: string) => text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) =>
   i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)
 
+const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
 function Timer() {
   const [s, setS] = useState(0)
   useEffect(() => {
@@ -184,7 +186,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
   const submit = (e: FormEvent) => { e.preventDefault(); if (gone) return; if (text.trim()) send(text.trim(), name, to); setText('') }
   const copy = () => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true), () => {})
   const saveChat = () => {
-    const lines = messages.map((m) => `${m.sender}${m.to ? ' (private)' : ''}: ${m.data}`).join('\n')
+    const lines = messages.map((m) => `${m.at ? `[${clock(m.at)}] ` : ''}${m.sender}${m.to ? ' (private)' : ''}: ${m.data}`).join('\n')
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([lines], { type: 'text/plain' })), download: 'mytime-chat.txt' })
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
@@ -265,7 +267,7 @@ export default function Room({ code, name, local, onLeave }: { code: string; nam
         <div className="panel__body chat" hidden={tab !== 'chat'}>
         <ul aria-live="polite" ref={list}>
           {!messages.length && <li className="chat__empty">No messages yet. Say hello.</li>}
-          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}{m.to && ` → ${m.mine ? nameOf(m.to) : 'you'} (private)`}</b><p>{linkify(m.data)}</p></li>)}
+          {messages.map((m, i) => <li key={i} className={m.mine ? 'is-mine' : ''}><b>{m.sender}{m.to && ` → ${m.mine ? nameOf(m.to) : 'you'} (private)`}{m.at && <time> · {clock(m.at)}</time>}</b><p>{linkify(m.data)}</p></li>)}
         </ul>
         {messages.length > 0 && <button type="button" className="chip chat__save" onClick={saveChat}>Save chat</button>}
         {((canPrivate && peers.length > 0) || to) && (

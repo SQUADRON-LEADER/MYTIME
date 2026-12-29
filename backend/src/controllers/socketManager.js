@@ -52,7 +52,7 @@ export const connectToSocket = (server, origins) => {
             socket.emit("private-ok")
             socket.emit("activity", view(room.activity))
             if (room.strokes.length) socket.emit("draw-reset", room.strokes.map(ink))
-            for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from)
+            for (const m of room.messages) socket.emit("chat-message", m.data, m.sender, m.from, null, m.at)
         })
 
         socket.on("signal", (toId, message) => {
@@ -64,16 +64,16 @@ export const connectToSocket = (server, origins) => {
             if (!room || typeof data !== "string" || typeof sender !== "string" || !data) return
             if (flooding("chat")) return socket.emit("slow-down")
 
-            const m = { data: data.slice(0, 2000), sender: sender.slice(0, 60), from: socket.id }
+            const m = { data: data.slice(0, 2000), sender: sender.slice(0, 60), from: socket.id, at: Date.now() }
             if (to) {
                 // Private: two people only, not kept in history. An unknown target is dropped, never broadcast.
                 if (to === socket.id || !room.peers.has(to)) return
-                for (const id of [socket.id, to]) io.to(id).emit("chat-message", m.data, m.sender, m.from, to)
+                for (const id of [socket.id, to]) io.to(id).emit("chat-message", m.data, m.sender, m.from, to, m.at)
                 return
             }
             room.messages.push(m)
             if (room.messages.length > MAX_HISTORY) room.messages.shift()
-            for (const id of room.peers) io.to(id).emit("chat-message", m.data, m.sender, m.from)
+            for (const id of room.peers) io.to(id).emit("chat-message", m.data, m.sender, m.from, null, m.at)
         })
 
         // Name, mic/camera/hand state and reactions. Relayed only, never stored.
