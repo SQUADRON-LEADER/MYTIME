@@ -82,3 +82,12 @@ test('breached passwords are refused; a recovery code resets a password once', a
     assert.equal((await call(users.me, { token: old })).code, 401)
     assert.equal((await reset(recoveryCode)).code, 401)
 })
+
+test('rejoining a room does not duplicate it in history', async () => {
+    const db = fakeDb()
+    const ip = '5.5.5.5'
+    await call(users.register, { body: { name: 'H', username: 'hari', password: PASS }, ip })
+    const { token } = (await call(users.login, { body: { username: 'hari', password: PASS }, ip })).body
+    for (const meeting_code of ['abc', 'xyz', 'abc']) await call(users.addToHistory, { token, body: { meeting_code } })
+    assert.deepEqual(db.meetings.map((m) => m.meetingCode), ['abc', 'xyz'])
+})

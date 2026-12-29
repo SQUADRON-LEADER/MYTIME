@@ -22,6 +22,11 @@ export function fakeDb() {
     User.deleteOne = async ({ _id }) => { users.splice(users.findIndex((u) => u._id === _id), 1) }
     Meeting.find = ({ user_id }) => query(meetings.filter((m) => m.user_id === user_id))
     Meeting.create = async (data) => { meetings.push({ _id: String(meetings.length + 1), date: new Date(), ...data }) }
+    Meeting.updateOne = async (filter, change) => {
+        const found = meetings.find((m) => m.user_id === filter.user_id && m.meetingCode === filter.meetingCode)
+        if (found) Object.assign(found, change)
+        else await Meeting.create({ ...filter, ...change })
+    }
     Meeting.deleteMany = async ({ user_id }) => { for (let i = meetings.length - 1; i >= 0; i--) if (meetings[i].user_id === user_id) meetings.splice(i, 1) }
     return { users, meetings }
 }
