@@ -34,23 +34,49 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 
 ## Screenshots
 
-| Home page | Lobby |
-| :---: | :---: |
-| <img src="docs/screenshots/01-home.jpg" alt="Home page"> | <img src="docs/screenshots/03-lobby.jpg" alt="Call lobby"> |
+### Home page
 
-| Video call and chat | Polls and timer |
+<p align="center">
+  <img src="docs/screenshots/home-hero.jpg" alt="Home page with the headline Make time face to face">
+</p>
+
+| Scroll animation | Photo tunnel |
+| :---: | :---: |
+| <img src="docs/screenshots/home-black-hole.jpg" alt="Animated black hole filling the screen"> | <img src="docs/screenshots/home-photo-tunnel.jpg" alt="Photographs flying past a short introduction"> |
+
+| How it works | Call types |
+| :---: | :---: |
+| <img src="docs/screenshots/home-how-it-works.jpg" alt="Numbered steps beside a photograph"> | <img src="docs/screenshots/home-call-types.jpg" alt="List of call types with a photo preview"> |
+
+| Notes carousel | Closing section |
+| :---: | :---: |
+| <img src="docs/screenshots/home-notes.jpg" alt="Arc of cards with star patterns"> | <img src="docs/screenshots/home-closing.jpg" alt="Eclipse above the words See you face to face"> |
+
+### Lobby and accounts
+
+| Lobby | Account creation |
+| :---: | :---: |
+| <img src="docs/screenshots/03-lobby.jpg" alt="Call lobby"> | <img src="docs/screenshots/07-sign-up.jpg" alt="Sign-up form"> |
+
+### In a call
+
+| Video and chat | Polls and timer |
 | :---: | :---: |
 | <img src="docs/screenshots/04-call-chat.jpg" alt="Video call with chat"> | <img src="docs/screenshots/05-activities.jpg" alt="Poll and countdown"> |
 
-| Shared whiteboard | Account creation |
+| Shared whiteboard | 3D stage |
 | :---: | :---: |
-| <img src="docs/screenshots/06-whiteboard.jpg" alt="Whiteboard"> | <img src="docs/screenshots/07-sign-up.jpg" alt="Sign-up form"> |
+| <img src="docs/screenshots/call-whiteboard.jpg" alt="Handwriting on the shared whiteboard"> | <img src="docs/screenshots/call-3d-stage.jpg" alt="Two participants angled in the 3D stage"> |
 
-| Feature overview | Mobile view |
+| Dice roll | Tic-tac-toe |
 | :---: | :---: |
-| <img src="docs/screenshots/02-features.jpg" alt="Feature section"> | <img src="docs/screenshots/08-mobile.jpg" alt="Lobby on a phone"> |
+| <img src="docs/screenshots/call-dice.jpg" alt="Die shown over the call"> | <img src="docs/screenshots/call-tic-tac-toe.jpg" alt="Finished tic-tac-toe round"> |
 
-*Sample photographs stand in for camera feeds.*
+| Pick someone | Mobile view |
+| :---: | :---: |
+| <img src="docs/screenshots/call-pick-someone.jpg" alt="Name cards spinning to choose a participant"> | <img src="docs/screenshots/08-mobile.jpg" alt="Lobby on a phone"> |
+
+*Where video appears, sample photographs stand in for camera feeds.*
 
 ## Features
 
@@ -58,21 +84,22 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 
 | Capability | Description |
 | --- | --- |
-| Video and audio | Peer-to-peer over WebRTC, with microphone and camera controls |
+| Video and audio | Peer-to-peer over WebRTC at up to 720p, with microphone, camera and push-to-talk controls |
 | Guest access | Join with a display name and a room code; no account required |
-| Invitations | A single link in the form `#/call/<room-code>` |
+| Invitations | One link in the form `#/call/<room-code>`, copied or sent through the device share menu |
 | Capacity | Up to 12 participants per room |
 | Screen sharing | Share a screen, window or browser tab |
-| Layouts | Pin a participant or switch to the 3D stage |
+| Layouts | Pin, full screen, picture in picture or the 3D stage |
+| Devices and network | Switch camera or microphone, save data, and see connection quality |
 | Fallback | Continues with audio only, or chat only, if devices are unavailable |
 
 ### Collaboration
 
 | Capability | Description |
 | --- | --- |
-| Chat | Live messages, with recent history for late joiners |
+| Chat | Timestamps, links, private messages and a downloadable transcript |
 | Reactions | Emoji reactions and raise hand |
-| Whiteboard | Shared drawing in five ink colours |
+| Whiteboard | Five ink colours, three pen widths, undo and image export |
 | Polls | Up to four options with live results |
 | Timer | Countdown of 1, 5 or 10 minutes |
 | Games and tools | Tic-tac-toe, dice and random participant selection |
@@ -95,7 +122,7 @@ Audio and video are exchanged between browsers using **WebRTC**. The backend coo
 4. Use the toolbar to mute, turn off the camera, share the screen or leave.
 5. Open the side panel for chat and activities.
 
-Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
+Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Space` talk while muted, `Esc` close reactions.
 
 ## Security
 
@@ -104,7 +131,7 @@ Keyboard shortcuts: `M` mute, `V` camera, `H` raise hand, `Esc` close reactions.
 | Passwords | bcrypt (cost 12), strength rules and a breached-password check through Have I Been Pwned |
 | Sessions | Tokens stored as SHA-256 hashes, expiring after 1 or 30 days, five per account |
 | Recovery | One-time recovery codes, stored as hashes |
-| Abuse protection | Rate limits on sign-in, sign-up and password reset |
+| Abuse protection | Rate limits on sign-in, sign-up, password reset and in-call events |
 | Transport | Token in the `Authorization` header, security headers and a Content Security Policy |
 | Origins | Browser requests restricted to `ALLOWED_ORIGINS` |
 
@@ -181,6 +208,7 @@ Open `http://localhost:5630`.
 | [Development](docs/DEVELOPMENT.md) | Local setup, environment variables and tests |
 | [Deployment](docs/DEPLOYMENT.md) | Publishing to Render and Vercel |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems |
+| [Privacy](docs/PRIVACY.md) | What is stored and where |
 
 ## Contributing
 
